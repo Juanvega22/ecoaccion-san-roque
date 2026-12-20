@@ -10,7 +10,6 @@ CONFIGURACIÓN DE LA NUBE (Supabase) · ver GUIA-SUPABASE.md
    ============================================================ */
 
 window.ECO_CFG = {
-  url: "", // ejemplo: "https://abcdefghijk.supabase.co"
-  key: "", // ejemplo: "sb_publishable_xxxxxxxx" o la clave anon que empieza por "eyJ..."
-  // dominio: "gmail.com", // (avanzado) dominio interno para el "correo" de cada usuario; no se envía ningún correo
+  url: "https://ltekxrphkgrriejixlwq.supabase.co",
+  key: "sb_publishable_ZTOZsnu80cBe3OB76p2hrQ_kaNdrpda",
 };
