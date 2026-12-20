@@ -728,7 +728,8 @@ async function cargarRanking() {
       return;
     }
     const med = ["bg-amber-100 text-amber-800 border-amber-300", "bg-slate-100 text-slate-700 border-slate-300", "bg-orange-100 text-orange-800 border-orange-300"];
-    const podio = L.slice(0, 3)
+    const podio = L.filter((x) => x.talleres > 0)
+      .slice(0, 3)
       .map(
         (x, i) =>
           `<div class="rounded-2xl bg-white border-2 ${x.es_yo ? "border-amberEco" : "border-borderEco"} p-4 text-center shadow-card ${i == 0 ? "sm:order-2 sm:-mt-3" : i == 1 ? "sm:order-1" : "sm:order-3"}"><span class="mx-auto w-12 h-12 rounded-full border-2 flex items-center justify-center ${med[i]}">${ico("trophy", "w-6 h-6")}</span><p class="mt-2 text-xs font-extrabold text-slateEco">Puesto ${x.puesto}</p><p class="font-display font-extrabold text-forest truncate">${esc(x.nombre)}${x.es_yo ? " (tú)" : ""}</p><p class="text-xs font-semibold text-emeraldEco">${nivelDe(x.talleres)}</p><p class="mt-1 font-display font-extrabold text-2xl text-forest">${x.puntos}<span class="text-xs font-bold text-slateEco"> pts</span></p></div>`,
@@ -744,7 +745,7 @@ async function cargarRanking() {
         : esDelEquipo()
           ? `<p class="mb-4 text-xs text-slateEco">Las cuentas del equipo (administrador y máster) no aparecen en el ranking.</p>`
           : `<p class="mb-4 rounded-2xl bg-amber-50 border border-amberEco/30 p-4 text-sm text-ink font-semibold">Todavía no estás en el ranking. Haz tu primer micro-taller y aparecerás aquí.</p>`) +
-      `<div class="grid gap-3 sm:grid-cols-3 mb-5 items-end">${podio}</div><div class="rounded-2xl bg-white border border-borderEco shadow-card overflow-x-auto"><table class="w-full min-w-[560px] text-sm"><thead><tr class="text-left text-xs font-extrabold uppercase tracking-wide text-slateEco bg-sage"><th class="py-3 pl-4 pr-2">Posición</th><th class="py-3 pr-3">Vecino</th><th class="py-3 pr-3">Nivel</th><th class="py-3 pr-3">Talleres</th><th class="py-3 pr-3">Planeta</th><th class="py-3 pr-4 text-right">Puntos</th></tr></thead><tbody>${filas}</tbody></table></div><p class="mt-3 text-xs text-slateEco">Puntos = suma de la mejor nota de cada taller. «Planeta» es el estado del medio ambiente de cada vecino según sus talleres.</p>`;
+      `${podio ? `<div class="grid gap-3 sm:grid-cols-3 mb-5 items-end">${podio}</div>` : ""}<div class="rounded-2xl bg-white border border-borderEco shadow-card overflow-x-auto"><table class="w-full min-w-[560px] text-sm"><thead><tr class="text-left text-xs font-extrabold uppercase tracking-wide text-slateEco bg-sage"><th class="py-3 pl-4 pr-2">Posición</th><th class="py-3 pr-3">Vecino</th><th class="py-3 pr-3">Nivel</th><th class="py-3 pr-3">Talleres</th><th class="py-3 pr-3">Planeta</th><th class="py-3 pr-4 text-right">Puntos</th></tr></thead><tbody>${filas}</tbody></table></div><p class="mt-3 text-xs text-slateEco">Puntos = suma de la mejor nota de cada taller. «Planeta» es el estado del medio ambiente de cada vecino según sus talleres.</p>`;
   } catch (e) {
     box.innerHTML = `<div class="rounded-2xl bg-white border border-borderEco p-5 text-sm text-slateEco">No pude cargar el ranking ahora. ${esc(e.message)}</div>`;
   }
@@ -975,6 +976,29 @@ document.addEventListener("keydown", (e) => e.key == "Escape" && $("#menu-movil"
   new IntersectionObserver((L, io) => L.some((x) => x.isIntersecting) && (cargarPlanetaHoy(), io.disconnect()), { rootMargin: "400px" }).observe(e);
 })();
 
+/* ---------- Notas del día y documentos (manual) ---------- */
+async function cargarAvisos() {
+  const sec = document.getElementById("avisos"),
+    box = document.getElementById("avisos-caja");
+  if (!sec || !box) return;
+  try {
+    const [A, D] = await Promise.all([Nube.avisos().catch(() => []), Nube.documentos().catch(() => [])]);
+    if (!A.length && !D.length) return void sec.classList.add("hidden");
+    const notas = A.map(
+      (a) =>
+        `<article class="rounded-2xl bg-white border ${a.fijado ? "border-amberEco" : "border-borderEco"} p-5 shadow-card"><p class="flex flex-wrap items-center gap-2 text-xs font-bold text-slateEco">${a.fijado ? '<span class="px-2 py-0.5 rounded-full bg-amberEco text-white text-[10px] font-extrabold">FIJADA</span>' : ""}${esc(fecha(a.creada))}</p><h3 class="mt-1 font-display font-extrabold text-forest text-lg">${esc(a.titulo)}</h3><p class="mt-1 text-sm text-ink whitespace-pre-line">${esc(a.texto)}</p></article>`,
+    ).join("");
+    const docs = D.map(
+      (d) =>
+        `<a href="${esc(d.url)}" target="_blank" rel="noopener" class="flex items-center gap-3 rounded-2xl bg-white border border-borderEco p-4 shadow-card hover:border-emeraldEco min-h-[44px]"><span class="shrink-0 w-11 h-11 rounded-xl bg-sage text-forest flex items-center justify-center font-extrabold text-xs">PDF</span><span class="min-w-0"><span class="block font-display font-extrabold text-forest">${esc(d.titulo)}</span>${d.descripcion ? `<span class="block text-xs text-slateEco">${esc(d.descripcion)}</span>` : ""}<span class="block text-xs font-bold text-emeraldEco">Abrir o descargar</span></span></a>`,
+    ).join("");
+    box.innerHTML = `${A.length ? `<h2 class="font-display font-extrabold text-xl sm:text-2xl text-forest mb-3">Notas del día</h2><div class="grid gap-3 md:grid-cols-2">${notas}</div>` : ""}${D.length ? `<h2 class="font-display font-extrabold text-xl sm:text-2xl text-forest ${A.length ? "mt-8" : ""} mb-3">Manual y documentos</h2><div class="grid gap-3 md:grid-cols-2">${docs}</div>` : ""}`;
+    sec.classList.remove("hidden");
+  } catch (e) {
+    sec.classList.add("hidden");
+  }
+}
+
 /* Enlaces de la versión anterior (QR de los folletos, marcadores) → a su lugar nuevo */
 const ALIAS = { ranking: "impacto", galeria: "comunidad", resenas: "comunidad", casa: "reutilizar", tutorial: "reutilizar", reutiliza: "reutilizar", microtalleres: "talleres", inicio: "inicio" };
 function irAlias() {
@@ -992,6 +1016,7 @@ filtrarTutoriales();
 pintarTalleres();
 pintarPlaneta();
 cargarFotosComunidad();
+cargarAvisos();
 cargarResenas();
 cargarImpacto();
 cargarRanking();

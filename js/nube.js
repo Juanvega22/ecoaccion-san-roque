@@ -201,7 +201,12 @@ const Nube = (() => {
   const remoto = {
     modo: "remoto",
     async registrarVisita() {
-      await http("/rest/v1/visitas", { metodo: "POST", cuerpo: { visitante: visitante() }, extra: { Prefer: "return=minimal" } });
+      try {
+        await http("/rest/v1/rpc/registrar_visita", { metodo: "POST", cuerpo: { p_visitante: visitante() }, extra: { Prefer: "return=minimal" } });
+      } catch (e) {
+        // por si todavía no se ha corrido el arreglo SQL: se intenta la forma anterior
+        await http("/rest/v1/visitas", { metodo: "POST", cuerpo: { visitante: visitante() }, extra: { Prefer: "return=minimal" } });
+      }
     },
     resumen: () => http("/rest/v1/rpc/resumen", { metodo: "POST", cuerpo: {} }),
     resenas: () =>
@@ -213,6 +218,11 @@ const Nube = (() => {
         "/rest/v1/fotos?select=id,nombre,titulo,descripcion,categoria,archivo,creada&aprobada=eq.true&order=creada.desc&limit=60",
       );
       return L.map((f) => ({ ...f, url: fotoUrl(f.archivo) }));
+    },
+    avisos: () => http("/rest/v1/avisos?select=id,titulo,texto,fijado,creada&publicada=eq.true&order=fijado.desc,creada.desc&limit=8"),
+    async documentos() {
+      const L = await http("/rest/v1/documentos?select=id,titulo,descripcion,archivo,creada&order=creada.desc&limit=20");
+      return L.map((d) => ({ ...d, url: `${URL_}/storage/v1/object/public/documentos/${d.archivo}` }));
     },
     async subirFoto(blob, meta) {
       const archivo = uid() + ".jpg";
@@ -299,6 +309,24 @@ const Nube = (() => {
             await http("/storage/v1/object/fotos/" + item.archivo, { metodo: "DELETE", admin: true });
           } catch (e) {}
       },
+      avisosTodos: () => http("/rest/v1/avisos?select=*&order=creada.desc&limit=100", { admin: true }),
+      crearAviso: (a) => http("/rest/v1/avisos", { metodo: "POST", admin: true, cuerpo: a, extra: { Prefer: "return=minimal" } }),
+      cambiarAviso: (id, patch) => http(`/rest/v1/avisos?id=eq.${encodeURIComponent(id)}`, { metodo: "PATCH", admin: true, cuerpo: patch, extra: { Prefer: "return=minimal" } }),
+      borrarAviso: (id) => http(`/rest/v1/avisos?id=eq.${encodeURIComponent(id)}`, { metodo: "DELETE", admin: true, extra: { Prefer: "return=minimal" } }),
+      async subirDocumento(file, meta) {
+        const archivo = uid() + ".pdf";
+        await http("/storage/v1/object/documentos/" + archivo, { metodo: "POST", admin: true, cuerpo: file, crudo: true, extra: { "Content-Type": "application/pdf", "x-upsert": "false" } });
+        try {
+          await http("/rest/v1/documentos", { metodo: "POST", admin: true, cuerpo: { ...meta, archivo, tamano: file.size }, extra: { Prefer: "return=minimal" } });
+        } catch (e) {
+          try { await http("/storage/v1/object/documentos/" + archivo, { metodo: "DELETE", admin: true }); } catch (e2) {}
+          throw e;
+        }
+      },
+      async borrarDocumento(d) {
+        await http(`/rest/v1/documentos?id=eq.${encodeURIComponent(d.id)}`, { metodo: "DELETE", admin: true, extra: { Prefer: "return=minimal" } });
+        try { await http("/storage/v1/object/documentos/" + d.archivo, { metodo: "DELETE", admin: true }); } catch (e) {}
+      },
       porDia: (n) => http("/rest/v1/rpc/visitas_por_dia", { metodo: "POST", cuerpo: { dias: n }, admin: true }),
       guardarMetas: (m) =>
         http("/rest/v1/ajustes", {
@@ -347,7 +375,9 @@ const Nube = (() => {
     UK = "eco_demo_us",
     SDK = "eco_demo_ses";
   const D = () => {
-    const d = lsGet(DK, { resenas: [], fotos: [], visitas: [], metas: {}, notas: [] });
+    const d = lsGet(DK, { resenas: [], fotos: [], visitas: [], metas: {}, notas: [], avisos: [], docs: [] });
+    d.avisos = d.avisos || [];
+    d.docs = d.docs || [];
     d.notas = d.notas || [];
     return d;
   };
@@ -401,7 +431,7 @@ const Nube = (() => {
         ap = d.resenas.filter((r) => r.aprobada);
       return {
         ingresos: d.visitas.length,
-        personas: new Set(d.visitas.map((x) => x.v)).size,
+        personas: Math.max(new Set(d.visitas.map((x) => x.v)).size, Object.keys(US()).length),
         cuentas: Object.keys(US()).length,
         resenas: ap.length,
         fotos: d.fotos.filter((f) => f.aprobada).length,
@@ -422,6 +452,13 @@ const Nube = (() => {
     },
     async fotos() {
       return D().fotos.filter((f) => f.aprobada).sort((a, b) => b.t - a.t).map((f) => ({ ...f, creada: new Date(f.t).toISOString() }));
+    },
+    async avisos() {
+      return D().avisos.filter((a) => a.publicada).sort((a, b) => (b.fijado - a.fijado) || (b.t - a.t)).map((a) => ({ ...a, creada: new Date(a.t).toISOString() }));
+    },
+    async documentos() {
+      const L = D().docs.slice().sort((a, b) => b.t - a.t);
+      return Promise.all(L.map(async (d) => ({ ...d, creada: new Date(d.t).toISOString(), url: URL.createObjectURL(await (await fetch(d.data)).blob()) })));
     },
     async subirFoto(blob, meta) {
       const p = necesitaCuenta(),
@@ -477,6 +514,7 @@ const Nube = (() => {
           byId = {};
         Object.values(U_).forEach((x) => (byId[x.id] = x));
         const por = {};
+        Object.values(U_).forEach((u) => u.rol == "vecino" && (por[u.id] = { nombre: u.nombre, id: u.id, notas: {} }));
         D().notas.forEach((n) => {
           const u = byId[n.usuario_id];
           if (!u || u.rol != "vecino") return;
@@ -485,7 +523,7 @@ const Nube = (() => {
         });
         const L = Object.values(por).map((q) => {
           const v = Object.values(q.notas);
-          return { nombre: q.nombre, es_yo: q.id == p.id, talleres: v.length, puntos: v.reduce((a, b) => a + b, 0), promedio: Math.round(v.reduce((a, b) => a + b, 0) / v.length), notas: q.notas };
+          return { nombre: q.nombre, es_yo: q.id == p.id, talleres: v.length, puntos: v.reduce((a, b) => a + b, 0), promedio: v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : 0, notas: q.notas };
         });
         L.sort((a, b) => b.puntos - a.puntos || b.talleres - a.talleres || a.nombre.localeCompare(b.nombre));
         let pos = 0;
@@ -517,6 +555,49 @@ const Nube = (() => {
         d[tabla] = d[tabla].filter((y) => y.id != item.id);
         guardarD(d);
         actD("moderacion", `Eliminó ${tabla == "fotos" ? "la foto «" + (item.titulo || "") + "»" : "una reseña"} de ${item.nombre || "alguien"}`);
+      },
+      async avisosTodos() {
+        necesitaStaff();
+        return D().avisos.slice().sort((a, b) => b.t - a.t).map((a) => ({ ...a, creada: new Date(a.t).toISOString() }));
+      },
+      async crearAviso(a) {
+        necesitaStaff();
+        const d = D();
+        d.avisos.push({ id: uid(), t: Date.now(), publicada: true, fijado: false, ...a });
+        guardarD(d);
+        actD("moderacion", `Publicó la nota «${a.titulo}»`);
+      },
+      async cambiarAviso(id, patch) {
+        necesitaStaff();
+        const d = D();
+        d.avisos = d.avisos.map((x) => (x.id == id ? { ...x, ...patch } : x));
+        guardarD(d);
+      },
+      async borrarAviso(id) {
+        necesitaStaff();
+        const d = D();
+        d.avisos = d.avisos.filter((x) => x.id != id);
+        guardarD(d);
+      },
+      async subirDocumento(file, meta) {
+        necesitaStaff();
+        if (file.size > 2.5e6) throw new Error("En modo demostración el PDF debe pesar menos de 2,5 MB (con Supabase conectado puede llegar a 10 MB).");
+        const data = await new Promise((ok, mal) => {
+          const r = new FileReader();
+          r.onload = () => ok(r.result);
+          r.onerror = () => mal(new Error("No pude leer el archivo."));
+          r.readAsDataURL(file);
+        });
+        const d = D();
+        d.docs.push({ id: uid(), t: Date.now(), ...meta, tamano: file.size, data });
+        guardarD(d);
+        actD("moderacion", `Subió el documento «${meta.titulo}»`);
+      },
+      async borrarDocumento(x) {
+        necesitaStaff();
+        const d = D();
+        d.docs = d.docs.filter((y) => y.id != x.id);
+        guardarD(d);
       },
       async porDia(n) {
         necesitaStaff();
