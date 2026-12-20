@@ -1,0 +1,487 @@
+/* Estilos de ECOACCIÓN SAN ROQUE · colores en :root, luego componentes */
+.legacy {
+  --g1: #0f4d2e;
+  --g2: #2e9e5b;
+  --bg: #faf6e9;
+  --card: #fff;
+  --tx: #1c2b22;
+  --mu: #5a6b60;
+  --y: #f4b400;
+  --b: #1e88c9;
+  --bd: #e3dcc3;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.legacy {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+.legacy * {
+  box-sizing: border-box;
+}
+.legacy {
+  color: var(--tx);
+  font:
+    16px/1.55 system-ui,
+    "Segoe UI",
+    sans-serif;
+}
+.legacy .legacy-off header {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+  background: var(--g1);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  flex-wrap: wrap;
+}
+.legacy body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--g1);
+  z-index: 10;
+}
+.legacy .legacy-off header b {
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+.legacy .legacy-off nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  flex: 1;
+}
+.legacy .legacy-off nav a {
+  color: #dff5e6;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: 0.2s;
+}
+.legacy .legacy-off nav a:hover,
+.legacy .legacy-off nav a.on {
+  background: var(--y);
+  color: #222;
+}
+.legacy .legacy-off main {
+  max-width: 980px;
+  margin: auto;
+  padding: 18px 16px 60px;
+}
+.legacy .legacy-off section {
+  display: none;
+  animation: in 0.4s;
+}
+.legacy .legacy-off section.on {
+  display: block;
+}
+@keyframes in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.legacy h1 {
+  font-size: clamp(28px, 6vw, 46px);
+  line-height: 1.1;
+  margin: 0.2em 0;
+  color: var(--g1);
+}
+.legacy h2 {
+  color: var(--g1);
+  margin-top: 1.2em;
+}
+.legacy .hero {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr;
+  align-items: center;
+}
+@media (min-width: 760px) {
+  .legacy .hero {
+    grid-template-columns: 1.2fr 1fr;
+  }
+}
+.legacy .btn {
+  display: inline-block;
+  border: 0;
+  border-radius: 30px;
+  padding: 11px 20px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--g2);
+  color: #fff;
+  margin: 4px 6px 4px 0;
+  font-size: 15px;
+  transition: 0.2s;
+}
+.legacy .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px #0003;
+}
+.legacy .btn.y {
+  background: var(--y);
+  color: #222;
+}
+.legacy .btn.o {
+  background: none;
+  border: 2px solid var(--g2);
+  color: var(--g1);
+}
+.legacy .grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+}
+.legacy .card {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  padding: 14px;
+  transition: 0.2s;
+}
+.legacy .grid .card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px #0002;
+}
+.legacy .tag {
+  display: inline-block;
+  font-size: 12px;
+  padding: 2px 9px;
+  border-radius: 12px;
+  background: var(--y);
+  color: #222;
+  font-weight: 700;
+}
+.legacy .bar {
+  height: 10px;
+  border-radius: 6px;
+  background: var(--bd);
+  overflow: hidden;
+}
+.legacy .bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--b), var(--g2));
+  transition: width 0.8s;
+}
+.legacy .opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 6px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--bd);
+  background: var(--card);
+  color: var(--tx);
+  cursor: pointer;
+  font-size: 15px;
+}
+.legacy .opt:hover {
+  border-color: var(--g2);
+}
+.legacy .opt.ok {
+  border-color: var(--g2);
+  background: #2e9e5b33;
+}
+.legacy .opt.no {
+  border-color: #d9822b;
+  background: #d9822b33;
+}
+.legacy .fb {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #1e88c922;
+  margin-top: 8px;
+}
+.legacy .bin {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13px;
+}
+.legacy .tile {
+  aspect-ratio: 4/3;
+  border-radius: 14px;
+  display: flex;
+  align-items: flex-end;
+  padding: 10px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  border: 0;
+  text-align: left;
+  font-size: 14px;
+  transition: 0.2s;
+}
+.legacy .tile:hover {
+  transform: scale(1.03);
+}
+.legacy dialog {
+  border: 0;
+  border-radius: 16px;
+  max-width: 520px;
+  width: 92%;
+  background: var(--card);
+  color: var(--tx);
+}
+.legacy details {
+  margin: 6px 0;
+}
+.legacy summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.legacy :focus-visible {
+  outline: 3px solid var(--y);
+  outline-offset: 2px;
+}
+.legacy .note {
+  font-size: 13px;
+  color: var(--mu);
+}
+.legacy .legacy-off footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--mu);
+  font-size: 13px;
+}
+.legacy .big {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--g1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .legacy * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.legacy #mb {
+  display: none;
+  margin-left: auto;
+  background: var(--y);
+  color: #1c2b22;
+  border: 0;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+@media (max-width: 1090px) {
+  .legacy .legacy-off header b {
+    font-size: 14px;
+    flex: 1;
+    min-width: 0;
+  }
+  .legacy #mb {
+    display: block;
+    padding: 7px 12px;
+    font-size: 14px;
+  }
+  .legacy .legacy-off header nav {
+    display: none;
+    flex: 0 0 100%;
+    width: 100%;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 0 4px;
+    overflow: visible;
+  }
+  .legacy .legacy-off header.open nav {
+    display: flex;
+  }
+  .legacy .legacy-off header nav a {
+    font-size: 17px;
+    padding: 12px 14px;
+    background: #ffffff14;
+  }
+  .legacy img {
+    max-width: 100%;
+  }
+  .legacy .tile {
+    font-size: 13px;
+  }
+}
+.legacy .gal {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.legacy .gal .tile {
+  aspect-ratio: 1/1;
+  padding: 8px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.legacy dialog {
+  max-width: 680px !important;
+  max-height: 92vh;
+  overflow: auto;
+}
+
+/* ===== v5: comunidad (reseñas, fotos, panel) ===== */
+.legacy .formc label { display: block; font-weight: 700; margin: 12px 0 4px; }
+.legacy .formc input:not([type="checkbox"]), .legacy .formc textarea, .legacy .formc select {
+  width: 100%; font: inherit; font-size: 18px; padding: 12px; border-radius: 12px;
+  border: 2px solid var(--bd); background: var(--card); color: var(--tx);
+}
+.legacy .formc input:focus, .legacy .formc textarea:focus, .legacy .formc select:focus { border-color: var(--g2); }
+.legacy .formc .chk { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; margin: 14px 0; font-size: 15px; }
+.legacy .formc .chk input { width: 24px; height: 24px; flex: none; margin-top: 2px; }
+.legacy .formc .btn { font-size: 18px; padding: 13px 26px; }
+.legacy .starsin { display: flex; gap: 6px; }
+.legacy .st { font-size: 40px; line-height: 1; width: 52px; height: 52px; border-radius: 12px; border: 2px solid var(--bd);
+  background: var(--card); color: #b9b29a; cursor: pointer; padding: 0; }
+.legacy .st.on { color: var(--y); border-color: var(--y); background: #f4b40022; }
+.legacy .stars { color: var(--y); font-size: 22px; letter-spacing: 2px; }
+.legacy .rv { margin: 10px 0; }
+.legacy .rv p { margin: 6px 0; }
+.legacy .demo { background: #1e88c922; border: 1px dashed var(--b); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+.legacy .okm { background: #2e9e5b33; }
+.legacy .errm { background: #d9822b33; }
+.legacy .btn.bad { border-color: #c0562b; color: #c0562b; }
+.legacy .chart { display: flex; gap: 4px; align-items: flex-end; height: 170px; padding-top: 6px; }
+.legacy .chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; min-width: 0; }
+.legacy .chart .bars { flex: 1; width: 100%; display: flex; gap: 2px; align-items: flex-end; justify-content: center; }
+.legacy .chart .bars i { flex: 1; max-width: 14px; border-radius: 3px 3px 0 0; min-height: 2px; }
+.legacy .b1 { background: var(--g2); } .legacy .b2 { background: var(--b); }
+.legacy .chart .n { font-size: 11px; color: var(--mu); }
+.legacy .chart .d { font-size: 10px; color: var(--mu); margin-top: 3px; }
+.legacy .lg { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; }
+
+/* Estilos de la versión 7: cuentas, panel, materiales en casa y tutoriales */
+.legacy #chip{order:3;display:flex;align-items:center;gap:8px;background:#ffffff1f;color:#fff;text-decoration:none;border-radius:20px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap;transition:.2s}
+.legacy #chip:hover{background:var(--y);color:#222}
+.legacy #chip .camp{position:relative;font-style:normal}
+.legacy #chip .camp i{position:absolute;top:-9px;right:-12px;background:#d9362b;color:#fff;border-radius:10px;font-size:11px;line-height:1;padding:3px 5px;font-style:normal}
+.legacy #chip .chn{max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.legacy .legacy-off header nav{order:2}
+@media(max-width:1090px){.legacy #chip{order:0;margin-left:auto}.legacy #mb{margin-left:6px}.legacy .legacy-off header b{flex:0 1 auto}}
+.legacy .rol{display:inline-block;border-radius:20px;padding:2px 12px;font-size:13px;font-weight:700;background:#e3dcc3;color:#333}
+.legacy .rol-admin{background:#0f4d2e;color:#fff}.legacy .rol-subadmin{background:#1e88c9;color:#fff}
+.legacy .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.legacy .tabs button{border:2px solid var(--g2);background:var(--card);color:var(--tx);border-radius:30px;padding:9px 18px;font-weight:700;font-size:15px;cursor:pointer}
+.legacy .tabs button.on{background:var(--g2);color:#fff}
+.legacy .pedir{border:2px dashed var(--g2)}
+.legacy .tablaw{overflow-x:auto;margin:10px 0}
+.legacy .tabla{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+.legacy .tabla th,.legacy .tabla td{border:1px solid var(--bd);padding:7px 10px;text-align:left;white-space:nowrap}
+.legacy .tabla th{background:#e6f5ec;color:var(--g1)}
+.legacy .tabla select{padding:6px;border-radius:8px;border:1px solid var(--bd);font-size:14px}
+.legacy #toast{position:fixed;left:50%;bottom:70px;transform:translate(-50%,30px);background:#0f4d2e;color:#fff;border:2px solid var(--y);border-radius:14px;padding:12px 18px;font-weight:700;z-index:90;opacity:0;pointer-events:none;transition:.3s;max-width:90vw;text-align:center}
+.legacy #toast.on{opacity:1;transform:translate(-50%,0)}
+.legacy .chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.legacy .chip{border:2px solid var(--g2);background:var(--card);color:var(--tx);border-radius:30px;padding:10px 18px;font-weight:700;font-size:16px;cursor:pointer;transition:.2s}
+.legacy .chip:hover{background:#e6f5ec}.legacy .chip.on{background:var(--g2);color:#fff}
+.legacy .buscador{width:100%;max-width:460px;padding:12px 14px;border:2px solid var(--bd);border-radius:12px;font-size:16px;background:var(--card);color:var(--tx);margin:4px 0 10px}
+.legacy .buscador:focus{border-color:var(--g2);outline:0}
+.legacy .tutg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:10px 0}
+.legacy .tutc{display:flex;flex-direction:column;gap:5px;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:14px;cursor:pointer;font:inherit;transition:.2s}
+.legacy .tutc:hover{transform:translateY(-2px);box-shadow:0 6px 16px #0002;border-color:var(--g2)}
+.legacy .tutc b{font-size:16px}
+.legacy .tdif{align-self:flex-start;color:#fff;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
+.legacy .pasos{padding-left:22px}.legacy .pasos li{margin:6px 0}
+.legacy .datos{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.legacy .dato{background:#fff8dc;border-color:#f4b40066}
+.legacy .vwrap{position:relative;padding-top:56.25%;margin:10px 0}.legacy .vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px}
+.legacy .cta-band{background:linear-gradient(135deg,#0f4d2e,#2e9e5b);color:#fff;border-radius:18px;padding:18px;margin:18px 0;display:grid;gap:10px}
+.legacy .cta-band h2{color:#fff;margin:0}.legacy .cta-band p{margin:0}
+.legacy .live{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:10px 0}
+.legacy .live .card .big{font-size:30px}
+.legacy .live .badge{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;color:#fff}
+@media(min-width:1091px){.legacy .legacy-off header nav a{padding:6px 9px;font-size:14px}.legacy .legacy-off header nav{gap:2px}}
+.legacy .tutl{display:grid;gap:10px;margin:10px 0}
+.legacy .tutr{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px}
+.legacy .tutr-i{display:flex;flex-direction:column;gap:4px;flex:1 1 220px;min-width:0}
+.legacy .tutr-b{display:flex;gap:6px;flex-wrap:wrap}.legacy .tutr-b .btn{margin:0;padding:9px 14px;font-size:14px}
+.legacy .matg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin:14px 0}
+.legacy .matc{display:flex;flex-direction:column;gap:6px}.legacy .matc .btn{margin-top:auto;align-self:flex-start}
+.legacy .dato-mini{background:#fff8dc;border-radius:10px;padding:8px 10px;margin:4px 0;font-size:14px}
+.legacy .dato-band p{color:#fff}
+.legacy .tabla.rk tr.yo td{background:#fff3c4;font-weight:700}
+.legacy .tabla.rk td:nth-child(2){white-space:normal;min-width:120px}
+.legacy .rol-usuario{background:#f4b400;color:#222}
+.legacy .stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.legacy .stat3 .card{padding:10px;text-align:center;font-size:13px}.legacy .stat3 .big{font-size:26px}
+
+.legacy .tnav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0}
+.legacy .tnav .btn{margin:0}.legacy .tnav .note{margin:0;text-align:center;flex:1;min-width:120px}
+.legacy button.btn:disabled,.legacy .btn.dis{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+.legacy .modos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 6px}
+.legacy .modo{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid var(--bd,#d8d2bd);background:#fff;border-radius:14px;padding:12px 8px;cursor:pointer;font:inherit;color:inherit;font-size:22px;transition:.15s}
+.legacy .modo b{font-size:16px}.legacy .modo small{font-size:12px;color:#5b6b60;text-align:center}
+.legacy .modo.on{border-color:var(--g2,#2e9e5b);background:#e7f6ee;box-shadow:0 0 0 3px rgba(46,158,91,.18)}
+.legacy .modo[data-m=admin].on{border-color:#0f4d2e;background:#e4efe9}
+.legacy .modo-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}
+.legacy .modo-card .btn{margin:0}
+
+/* ---- eliminar cuentas (solo máster) ---- */
+.legacy .btn.chico{padding:4px 10px;font-size:13px}
+.legacy .btn.peligro{border-color:#c0392b;color:#a5281b}
+.legacy .btn.peligro-btn{background:#c0392b;color:#fff;border-color:#c0392b}
+.legacy .btn.peligro-btn:disabled{opacity:.6}
+.legacy .peligro-card{border:2px solid #f0c3bd;background:#fff6f5;margin-top:14px}
+
+/* ---- Menú y buscador en verde claro y suave (v7.4) ---- */
+.legacy{--hd:#e4f4eb;--hdtx:#17583c;--hdln:#a8d9c0;--suave:#5fb88a}
+.legacy .legacy-off header{background:var(--hd);color:var(--hdtx);box-shadow:0 2px 0 var(--hdln)}
+.legacy body::before{background:var(--hd)}
+.legacy .legacy-off header b{color:var(--hdtx)}
+.legacy .legacy-off nav a{color:#24604a}
+.legacy .legacy-off nav a:hover,.legacy .legacy-off nav a.on{background:var(--y);color:#222}
+.legacy #chip{background:#fff;color:var(--hdtx);box-shadow:inset 0 0 0 1.5px var(--hdln)}
+.legacy #chip:hover{background:var(--y);color:#222}
+@media(max-width:1090px){.legacy .legacy-off header nav a{background:#ffffffcc;color:#24604a}.legacy .legacy-off header nav a:hover,.legacy .legacy-off header nav a.on{background:var(--y);color:#222}}
+.legacy .buscador{border-color:var(--bd)}
+.legacy .buscador:focus{border-color:var(--suave);box-shadow:0 0 0 4px #5fb88a33;outline:0}
+.legacy .chip{border-color:#a8d9c0;color:#24604a}
+.legacy .chip:hover{background:#eef8f2}
+.legacy .chip.on{background:#d3efe0;color:#17583c;border-color:var(--suave)}
+
+/* ---- Recorrido en una sola página (v7.6): letra y botones grandes para celulares ---- */
+.legacy .desliza{text-align:center;font-size:19px;font-weight:700;color:#24604a;margin:6px 0 18px;animation:rebote 1.6s ease-in-out infinite}
+@keyframes rebote{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+.legacy section.rec{scroll-margin-top:92px;margin-top:54px;padding-top:26px;border-top:6px solid #d3efe0}
+.legacy section.rec.rec0{margin-top:0;padding-top:0;border-top:0;scroll-margin-top:0}
+.legacy .rec-lab{display:inline-block;background:#d3efe0;color:#17583c;font-weight:800;font-size:15px;border-radius:20px;padding:5px 14px;margin:0 0 4px}
+@media (max-width:700px){.legacy section.rec{scroll-margin-top:96px}.legacy .legacy-off main p,.legacy .legacy-off main li,.legacy .legacy-off main .note{font-size:17px}.legacy .legacy-off main .btn{font-size:18px;min-height:50px}.legacy .legacy-off main select.opt{font-size:18px;min-height:52px}}
+.legacy #toTop{position:fixed;right:14px;bottom:18px;z-index:9;width:54px;height:54px;border-radius:50%;border:2px solid #a8d9c0;background:#fff;color:#17583c;font-size:24px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px #0003;opacity:0;pointer-events:none;transform:translateY(12px);transition:.25s}
+.legacy #toTop.on{opacity:1;pointer-events:auto;transform:none}
+/* aparición suave al bajar (solo si el navegador lo permite; si no, todo se ve normal) */
+.legacy .rev-on .rev{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s ease}
+.legacy .rev-on .rev.vis{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.legacy .desliza{animation:none}.legacy .rev-on .rev{opacity:1;transform:none;transition:none}}
+
+.legacy{--g1:#14452F;--g2:#1E7A4C;--bg:#FAFBF7;--card:#fff;--tx:#112119;--mu:#475569;--y:#D97706;--b:#1E7A4C;--bd:#DCE5DF;--hd:#EAF4EE;--hdtx:#14452F;--hdln:#DCE5DF;--suave:#1E7A4C;font:16px/1.55 Inter,system-ui,sans-serif;color:var(--tx);box-sizing:border-box}
+.legacy *{box-sizing:border-box}
+#planeta-hoy h1{font-size:clamp(24px,3.4vw,32px);margin:0 0 .3em}
+#planeta-hoy.legacy a.btn{text-decoration:none}
+.legacy a.btn{color:#fff}.legacy a.btn.o{color:#14452F}
+.legacy h1,.legacy h2,.legacy h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#14452F;font-weight:800;letter-spacing:-.01em}
+.legacy h1{font-size:clamp(26px,5vw,36px);margin:.2em 0 .4em}.legacy h2{font-size:22px}.legacy h3{font-size:18px}
+.legacy .card{border-radius:16px;border-color:#DCE5DF;box-shadow:0 2px 10px -3px rgba(17,33,25,.06)}
+.legacy .btn{background:#14452F;color:#fff;border-radius:12px;min-height:44px;padding:10px 18px;font-weight:700;margin:4px 6px 4px 0}
+.legacy .btn:hover{background:#1E7A4C;transform:none;box-shadow:none}
+.legacy .btn.y{background:#D97706;color:#fff}.legacy .btn.o{background:#fff;color:#14452F;border:1px solid #DCE5DF}
+.legacy .btn.o:hover{background:#EAF4EE}.legacy .btn.o.bad{color:#b42318;border-color:#f0c3bd}.legacy .btn.chico{min-height:36px;padding:4px 10px}
+.legacy .btn.peligro-btn{background:#b42318;color:#fff}
+.legacy .tabs button{border:1px solid #DCE5DF;border-radius:12px;min-height:44px}.legacy .tabs button.on{background:#14452F;color:#fff;border-color:#14452F}
+.legacy .tabla th{background:#EAF4EE;color:#14452F}.legacy .tabla.rk tr.yo td{background:#fff3c4}
+.legacy .big{color:#14452F;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.legacy .bar i{background:linear-gradient(90deg,#1E7A4C,#16A34A)}
+.legacy .formc input:not([type=checkbox]),.legacy .formc textarea,.legacy .formc select,.legacy .buscador{border-radius:12px;border:1px solid #DCE5DF;background:#fff;min-height:48px}
+.legacy .cta-band{background:linear-gradient(135deg,#14452F,#1E7A4C)}
+.legacy .dato,.legacy .dato-mini{background:#FFF7E6}
+.legacy .fb{background:#EAF4EE;border-radius:12px}
+.legacy .demo{background:#EAF4EE;border-color:#1E7A4C}
+.legacy a:not([class]){color:#1E7A4C}
+.legacy .live{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
