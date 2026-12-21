@@ -865,7 +865,7 @@ function textoGrande(on, guardar) {
 }
 
 /* Cuál parte de la página se está viendo (para marcar el menú) */
-const PARTES = ["inicio", "reciclar", "curiosidades", "talleres", "reutilizar", "comunidad", "impacto", "planeta", "acerca"];
+const PARTES = ["inicio", "reciclar", "curiosidades", "talleres", "reutilizar", "vecinos", "comunidad", "impacto", "planeta", "acerca"];
 let SPY = 0,
   PLANETA_HOY = false;
 function espiar() {
@@ -1083,7 +1083,7 @@ async function cargarAvisos() {
 }
 
 /* Enlaces de la versión anterior (QR de los folletos, marcadores) → a su lugar nuevo */
-const ALIAS = { ranking: "impacto", galeria: "comunidad", resenas: "comunidad", casa: "reutilizar", tutorial: "reutilizar", reutiliza: "reutilizar", microtalleres: "talleres", inicio: "inicio" };
+const ALIAS = { album: "vecinos", fotos: "vecinos", ranking: "impacto", galeria: "comunidad", resenas: "comunidad", casa: "reutilizar", tutorial: "reutilizar", reutiliza: "reutilizar", microtalleres: "talleres", inicio: "inicio" };
 function irAlias() {
   const h = (location.hash || "").slice(1);
   if (ALIAS[h]) history.replaceState(null, "", "#" + ALIAS[h]), document.getElementById(ALIAS[h])?.scrollIntoView();
