@@ -335,7 +335,30 @@ function otroDato() {
 }
 
 /* ---------- 4. MICRO-TALLERES ---------- */
+// Al entrar se ven 8 micro-talleres; los demás aparecen de a 4 al bajar (o con el botón).
+// Siempre se ven los que la persona ya hizo y los 3 siguientes.
+const TALLERES_INI = 8, TALLERES_LOTE = 4;
+let TALLERES_VER = TALLERES_INI;
+function vistaTalleres() {
+  const total = TW.length;
+  const n = Math.min(total, Math.max(TALLERES_VER, hechosT() + 3));
+  TALLERES_VER = n;
+  TW.forEach((t, i) => {
+    const c = $("#tc-" + i);
+    if (c && c.parentElement) c.parentElement.classList.toggle("hidden", i >= n);
+  });
+  const mas = $("#talleres-mas");
+  if (!mas) return;
+  mas.classList.toggle("hidden", n >= total);
+  const ct = $("#talleres-cont");
+  if (ct) ct.textContent = `Mostrando ${n} de ${total}`;
+}
+function masTalleres() {
+  TALLERES_VER = Math.min(TW.length, TALLERES_VER + TALLERES_LOTE);
+  vistaTalleres();
+}
 function pintarTalleres() {
+  vistaTalleres();
   const p = U();
   TW.forEach((t, i) => {
     const c = $("#tc-" + i);
@@ -882,6 +905,7 @@ const ACC = {
     $("#residuo-q").focus();
   },
   "otro-dato": otroDato,
+  "mas-talleres": masTalleres,
   taller: (b) => {
     cerrarModal();
     abrirTaller(+b.dataset.i);
@@ -969,6 +993,17 @@ document.addEventListener("keydown", (e) => e.key == "Escape" && $("#menu-movil"
   els.forEach((e) => io.observe(e));
   setTimeout(() => els.forEach((e) => e.classList.add("vis")), 4000); // por si algo no se alcanza a ver
 })();
+// Los micro-talleres que faltan van apareciendo a medida que la persona baja por la lista
+(function () {
+  const caja = $("#talleres-mas");
+  if (!caja || !("IntersectionObserver" in window)) return;
+  let t = 0;
+  new IntersectionObserver((L) => {
+    if (!L.some((x) => x.isIntersecting)) return;
+    clearTimeout(t);
+    t = setTimeout(() => !caja.classList.contains("hidden") && masTalleres(), 350);
+  }, { rootMargin: "0px 0px -12% 0px", threshold: 0.6 }).observe(caja);
+})();
 // El planeta de «El planeta hoy» se pide a la red solo cuando la persona se acerca
 (function () {
   const e = $("#planeta");
@@ -978,9 +1013,19 @@ document.addEventListener("keydown", (e) => e.key == "Escape" && $("#menu-movil"
 
 /* ---------- Notas del día y documentos (manual) ---------- */
 async function cargarAvisos() {
-  const sec = document.getElementById("avisos"),
-    box = document.getElementById("avisos-caja");
-  if (!sec || !box) return;
+  let sec = document.getElementById("avisos");
+  if (!sec) {
+    // por si el index.html publicado es una versión anterior: se crea la franja aquí mismo
+    const ini = document.getElementById("inicio");
+    if (!ini) return;
+    sec = document.createElement("section");
+    sec.id = "avisos";
+    sec.className = "hidden py-10 bg-sage/60 border-b border-borderEco scroll-mt-20";
+    sec.innerHTML = '<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div id="avisos-caja"></div></div>';
+    ini.insertAdjacentElement("afterend", sec);
+  }
+  const box = document.getElementById("avisos-caja");
+  if (!box) return;
   try {
     const [A, D] = await Promise.all([Nube.avisos().catch(() => []), Nube.documentos().catch(() => [])]);
     if (!A.length && !D.length) return void sec.classList.add("hidden");
