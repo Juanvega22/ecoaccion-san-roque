@@ -585,6 +585,48 @@ function lightbox(lista, i) {
   );
 }
 const fotoFija = (i) => ({ id: "f" + i, t: GAL[i].t, d: GAL[i].d, url: GAL[i].url, meta: [GAL[i].cat, GAL[i].loc, GAL[i].date].filter(Boolean).join(" · ") });
+// Carrusel «Vecinos usando ECOACCIÓN»: se desliza con el dedo, con puntos y con flechas
+const ALBUM_CAT = "Álbum";
+function albumItems() {
+  const pista = $("#album-pista");
+  return pista ? [...pista.children] : [];
+}
+function albumActual() {
+  const pista = $("#album-pista"),
+    c = pista.scrollLeft + pista.clientWidth / 2;
+  let mejor = 0,
+    dist = Infinity;
+  albumItems().forEach((li, i) => {
+    const d = Math.abs(li.offsetLeft + li.offsetWidth / 2 - c);
+    if (d < dist) (dist = d), (mejor = i);
+  });
+  return mejor;
+}
+function albumIr(i) {
+  const pista = $("#album-pista"),
+    its = albumItems();
+  if (!pista || !its.length) return;
+  const li = its[Math.max(0, Math.min(its.length - 1, i))];
+  pista.scrollTo({ left: li.offsetLeft - (pista.clientWidth - li.offsetWidth) / 2, behavior: "smooth" });
+}
+function albumPuntos() {
+  const pts = $("#album-puntos");
+  if (!pts) return;
+  const a = albumActual();
+  pts.innerHTML = albumItems()
+    .map((_, i) => `<button type="button" data-act="album-ir" data-i="${i}" tabindex="-1" class="h-2 rounded-full transition-all ${i == a ? "w-5 bg-emeraldEco" : "w-2 bg-borderEco"}"></button>`)
+    .join("");
+}
+(function () {
+  const pista = $("#album-pista");
+  if (!pista) return;
+  albumPuntos();
+  let t = 0;
+  pista.addEventListener("scroll", () => {
+    clearTimeout(t);
+    t = setTimeout(albumPuntos, 80);
+  }, { passive: true });
+})();
 async function cargarFotosComunidad() {
   const el = $("#gal-com");
   try {
@@ -947,12 +989,18 @@ const ACC = {
       x.setAttribute("aria-pressed", on);
       x.className = "filtro-gal min-h-[44px] px-4 rounded-xl border text-sm font-bold transition-colors " + (on ? "bg-forest text-white border-forest" : "bg-white text-forest border-borderEco hover:bg-sage");
     });
-    $$("#gal-fija > li").forEach((li) => li.classList.toggle("hidden", b.dataset.c != "Todas" && li.dataset.cat != b.dataset.c));
+    $$("#gal-fija > li").forEach((li) => li.classList.toggle("hidden", li.dataset.cat == ALBUM_CAT || (b.dataset.c != "Todas" && li.dataset.cat != b.dataset.c)));
   },
   "foto-fija": (b) => {
     const idx = GAL.map((_, k) => k).filter((k) => !$("#gal-fija > li:nth-child(" + (k + 1) + ")").classList.contains("hidden"));
     lightbox(idx.map(fotoFija), Math.max(0, idx.indexOf(+b.dataset.i)));
   },
+  "album-foto": (b) => {
+    const idx = GAL.map((_, k) => k).filter((k) => GAL[k].cat == ALBUM_CAT);
+    lightbox(idx.map(fotoFija), Math.max(0, idx.indexOf(+b.dataset.i)));
+  },
+  "album-ir": (b) => albumIr(+b.dataset.i),
+  "album-mov": (b) => albumIr(albumActual() + +b.dataset.d),
   "foto-com": (b) => lightbox(COM.map(comoFotoCom), +b.dataset.i),
   lb: (b) => lightbox(LB.lista, (LB.i + +b.dataset.d + LB.lista.length) % LB.lista.length),
   apoyar: (b) => {
