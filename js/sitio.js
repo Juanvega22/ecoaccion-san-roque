@@ -335,30 +335,26 @@ function otroDato() {
 }
 
 /* ---------- 4. MICRO-TALLERES ---------- */
-// Al entrar se ven 8 micro-talleres; los demás aparecen de a 4 al bajar (o con el botón).
-// Siempre se ven los que la persona ya hizo y los 3 siguientes.
-const TALLERES_INI = 8, TALLERES_LOTE = 4;
-let TALLERES_VER = TALLERES_INI;
-function vistaTalleres() {
-  const total = TW.length;
-  const n = Math.min(total, Math.max(TALLERES_VER, hechosT() + 3));
-  TALLERES_VER = n;
-  TW.forEach((t, i) => {
-    const c = $("#tc-" + i);
-    if (c && c.parentElement) c.parentElement.classList.toggle("hidden", i >= n);
+// Los micro-talleres van en listas desplegables de 5 en 5. Se abre la lista donde está el siguiente taller.
+const GRUPO_T = 5;
+let TG_ULT = -1;
+function gruposTalleres() {
+  const sig = Math.min(TW.length - 1, hechosT()),
+    g = Math.floor(sig / GRUPO_T);
+  $$("#talleres-lista .tgrupo").forEach((d) => {
+    const n = +d.dataset.g,
+      a = n * GRUPO_T,
+      b = Math.min(TW.length, a + GRUPO_T);
+    let hechos = 0;
+    for (let i = a; i < b; i++) if (PROG[i]) hechos++;
+    const est = $(".tg-est", d);
+    if (est) est.textContent = hechos == b - a ? `Completados los ${b - a}` : `${hechos} de ${b - a} completados`;
+    if (g != TG_ULT) d.open = n == g;
   });
-  const mas = $("#talleres-mas");
-  if (!mas) return;
-  mas.classList.toggle("hidden", n >= total);
-  const ct = $("#talleres-cont");
-  if (ct) ct.textContent = `Mostrando ${n} de ${total}`;
-}
-function masTalleres() {
-  TALLERES_VER = Math.min(TW.length, TALLERES_VER + TALLERES_LOTE);
-  vistaTalleres();
+  TG_ULT = g;
 }
 function pintarTalleres() {
-  vistaTalleres();
+  gruposTalleres();
   const p = U();
   TW.forEach((t, i) => {
     const c = $("#tc-" + i);
@@ -907,7 +903,6 @@ const ACC = {
     $("#residuo-q").focus();
   },
   "otro-dato": otroDato,
-  "mas-talleres": masTalleres,
   taller: (b) => {
     cerrarModal();
     abrirTaller(+b.dataset.i);
@@ -998,17 +993,6 @@ document.addEventListener("keydown", (e) => e.key == "Escape" && $("#menu-movil"
   const io = new IntersectionObserver((L) => L.forEach((x) => x.isIntersecting && (x.target.classList.add("vis"), io.unobserve(x.target))), { rootMargin: "0px 0px -6% 0px", threshold: 0.02 });
   els.forEach((e) => io.observe(e));
   setTimeout(() => els.forEach((e) => e.classList.add("vis")), 4000); // por si algo no se alcanza a ver
-})();
-// Los micro-talleres que faltan van apareciendo a medida que la persona baja por la lista
-(function () {
-  const caja = $("#talleres-mas");
-  if (!caja || !("IntersectionObserver" in window)) return;
-  let t = 0;
-  new IntersectionObserver((L) => {
-    if (!L.some((x) => x.isIntersecting)) return;
-    clearTimeout(t);
-    t = setTimeout(() => !caja.classList.contains("hidden") && masTalleres(), 350);
-  }, { rootMargin: "0px 0px -12% 0px", threshold: 0.6 }).observe(caja);
 })();
 // El planeta de «El planeta hoy» se pide a la red solo cuando la persona se acerca
 (function () {
