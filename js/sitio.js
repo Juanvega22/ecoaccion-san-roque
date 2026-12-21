@@ -521,10 +521,12 @@ function filtrarTutoriales() {
   $("#tut-mas-caja").classList.toggle("hidden", !recorta);
   $("#tut-cuenta").textContent = recorta ? `Mostrando ${n} de ${total} tutoriales` : `Mostrando ${n} tutorial${n == 1 ? "" : "es"}`;
   $("#tut-vacio").classList.toggle("hidden", n > 0);
+  const lista = $("#tut-mat");
+  if (lista && lista.value != FILTRO_TUT) lista.value = FILTRO_TUT;
   $$(".filtro-tut").forEach((b) => {
     const on = b.dataset.k == FILTRO_TUT;
     b.setAttribute("aria-pressed", on);
-    b.className = "filtro-tut flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 min-h-[56px] sm:min-h-[44px] px-1 sm:px-4 py-1.5 sm:py-0 rounded-xl border text-[11px] sm:text-sm leading-tight font-bold transition-colors " + (on ? "bg-forest text-white border-forest" : "bg-white text-forest border-borderEco hover:bg-sage");
+    b.className = "filtro-tut inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border text-sm font-bold transition-colors " + (on ? "bg-forest text-white border-forest" : "bg-white text-forest border-borderEco hover:bg-sage");
   });
 }
 function pintarPracticados() {
@@ -980,6 +982,10 @@ document.addEventListener("click", (ev) => {
 });
 $("#residuo-q").addEventListener("input", (e) => buscarResiduo(e.target.value));
 $("#tut-q").addEventListener("input", filtrarTutoriales);
+$("#tut-mat") && $("#tut-mat").addEventListener("change", (e) => {
+  FILTRO_TUT = e.target.value;
+  filtrarTutoriales();
+});
 addEventListener("scroll", () => !SPY && (SPY = requestAnimationFrame(espiar)), { passive: true });
 window.addEventListener("ecosesion", () => sesionCambio());
 document.addEventListener("visibilitychange", () => !document.hidden && esDelEquipo() && revisarPendientes());
