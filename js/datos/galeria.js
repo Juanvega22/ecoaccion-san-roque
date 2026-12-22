@@ -89,5 +89,41 @@ const GAL = [
     "cat": "Acciones ECOACCIÓN",
     "par": "",
     "url": "img/galeria/foto-09.jpg"
+  },
+  {
+      "t": "Vecina de San Roque mostrando ECOACCIÓN en su celular",
+      "d": "Vecina del barrio San Roque usando la plataforma ECOACCIÓN.",
+      "date": "",
+      "loc": "San Roque, Sahagún",
+      "cat": "Álbum",
+      "par": "",
+      "url": "img/galeria/vecino-01.jpg"
+  },
+  {
+      "t": "Vecina con la plataforma abierta en su celular",
+      "d": "Vecina del barrio San Roque usando la plataforma ECOACCIÓN.",
+      "date": "",
+      "loc": "San Roque, Sahagún",
+      "cat": "Álbum",
+      "par": "",
+      "url": "img/galeria/vecino-02.jpg"
+  },
+  {
+      "t": "Vecina enseñando la página de inicio de ECOACCIÓN",
+      "d": "Vecina del barrio San Roque usando la plataforma ECOACCIÓN.",
+      "date": "",
+      "loc": "San Roque, Sahagún",
+      "cat": "Álbum",
+      "par": "",
+      "url": "img/galeria/vecino-03.jpg"
+  },
+  {
+      "t": "Vecina explorando ECOACCIÓN desde su celular",
+      "d": "Vecina del barrio San Roque usando la plataforma ECOACCIÓN.",
+      "date": "",
+      "loc": "San Roque, Sahagún",
+      "cat": "Álbum",
+      "par": "",
+      "url": "img/galeria/vecino-04.jpg"
   }
 ];
