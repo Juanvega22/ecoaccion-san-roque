@@ -691,6 +691,104 @@ async function enviarFoto(ev) {
   ocupado("fbtn", false, "Enviar foto");
 }
 
+/* ---------- Proyectos de la Red (videos de YouTube de los compañeros) ---------- */
+const TIPOS_VIDEO = ["Tutorial", "Experiencia", "Testimonio"];
+let VID = [];
+// Saca el código de 11 letras de un enlace de YouTube (watch, youtu.be, shorts, embed, live). Si no es válido, devuelve "".
+function ytId(url) {
+  const t = String(url || "").trim();
+  let u;
+  try {
+    u = new URL(/^https?:\/\//i.test(t) ? t : "https://" + t);
+  } catch (e) {
+    return "";
+  }
+  const h = u.hostname.replace(/^(www|m|music)\./, "");
+  let id = "";
+  if (h == "youtu.be") id = u.pathname.split("/")[1] || "";
+  else if (h == "youtube.com" || h == "youtube-nocookie.com") {
+    if (u.pathname == "/watch") id = u.searchParams.get("v") || "";
+    else {
+      const m = u.pathname.match(/^\/(shorts|embed|live|v)\/([^/?#]+)/);
+      id = m ? m[2] : "";
+    }
+  }
+  return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : "";
+}
+const miniVideo = (v, i) =>
+  `<li><button type="button" data-act="video-ver" data-i="${i}" class="group flex flex-col w-full h-full text-left rounded-2xl bg-white border border-borderEco shadow-card overflow-hidden hover:border-emeraldEco/50 transition-colors"><span class="relative block w-full aspect-video bg-slate-900"><img src="https://i.ytimg.com/vi/${esc(v.video_id)}/hqdefault.jpg" alt="" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-90"><span class="absolute inset-0 flex items-center justify-center"><span class="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-red-600 text-white flex items-center justify-center shadow-soft group-hover:scale-110 transition-transform">${ico("play", "w-5 h-5 sm:w-6 sm:h-6")}</span></span><span class="absolute left-2 top-2 px-2 py-0.5 rounded-full bg-white/95 text-forest text-[11px] font-extrabold">${esc(v.tipo)}</span></span><span class="flex flex-col gap-1 p-3 sm:p-4"><span class="font-display font-bold text-forest text-[13px] sm:text-base leading-snug">${esc(v.titulo)}</span><span class="text-[11px] sm:text-xs text-slateEco font-semibold">${esc(v.nombre)}${v.centro ? " · " + esc(v.centro) : ""}</span></span></button></li>`;
+async function cargarVideos() {
+  const el = $("#vid-lista");
+  if (!el) return;
+  try {
+    VID = await Nube.videos();
+    el.innerHTML = VID.length
+      ? VID.map(miniVideo).join("")
+      : `<li class="col-span-full rounded-2xl bg-white border border-borderEco p-5 text-sm text-slateEco">Todavía no hay videos publicados. ¡Sé el primero en compartir el tuyo!</li>`;
+  } catch (e) {
+    el.innerHTML = `<li class="col-span-full rounded-2xl bg-white border border-borderEco p-5 text-sm text-slateEco">Los videos de los compañeros aparecerán aquí muy pronto.</li>`;
+  }
+}
+function verVideo(i) {
+  const v = VID[i];
+  if (!v) return;
+  abrirModal(
+    modalTitulo(esc(v.titulo), `${esc(v.tipo)} · ${esc(v.nombre)}${v.centro ? " · " + esc(v.centro) : ""}`) +
+      `<div id="yt-fachada" class="relative block w-full aspect-video rounded-2xl overflow-hidden bg-slate-900 group"><img src="https://i.ytimg.com/vi/${esc(v.video_id)}/hqdefault.jpg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-80"><button type="button" data-act="yt-play" data-id="${esc(v.video_id)}" data-t="${esc(v.titulo)}" aria-label="Reproducir el video: ${esc(v.titulo)}" class="absolute inset-0 flex items-center justify-center"><span class="w-16 h-16 rounded-full bg-red-600 text-white flex items-center justify-center shadow-soft group-hover:scale-110 transition-transform">${ico("play", "w-7 h-7")}</span></button></div>` +
+      (v.descripcion ? `<p class="mt-4 text-sm text-ink leading-relaxed whitespace-pre-line">${esc(v.descripcion)}</p>` : "") +
+      `<p class="mt-3 text-xs text-slateEco">Compartido por ${esc(v.nombre)} · ${fecha(v.creada)}. <a class="underline font-semibold text-forest" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.video_id)}" target="_blank" rel="noopener">Abrir en YouTube</a></p>`,
+  );
+}
+function abrirSubirVideo() {
+  if (!U()) return pedirIngreso("Para compartir tu video necesitas tu cuenta (solo usuario y contraseña). Así evitamos el spam.", abrirSubirVideo);
+  abrirModal(
+    modalTitulo("Comparte tu video", `Se publicará con tu nombre: ${esc(U().nombre)}`) +
+      avisoDemo() +
+      `<form id="fvideo" novalidate class="space-y-3">
+<div><label for="vt" class="block text-sm font-bold text-forest mb-1">Título del video</label><input id="vt" maxlength="80" class="${campo}" placeholder="Ej.: Cómo hice una escoba con botellas"></div>
+<div><label for="vd" class="block text-sm font-bold text-forest mb-1">Descripción: qué materiales usaste y qué se aprende</label><textarea id="vd" rows="3" maxlength="400" class="${campo} py-3" placeholder="Ej.: Con botellas plásticas y un palo de madera hice una escoba en 6 pasos."></textarea></div>
+<div><label for="vl" class="block text-sm font-bold text-forest mb-1">Enlace de YouTube</label><input id="vl" type="url" inputmode="url" autocomplete="off" class="${campo}" placeholder="https://youtu.be/…"><p class="mt-1 text-xs text-slateEco">Sube tu video a YouTube como «No listado» o «Público» (si queda «Privado» no se puede ver) y pega aquí el enlace.</p></div>
+<img id="vprev" alt="Vista previa del video" class="hidden w-full max-h-44 object-cover rounded-xl bg-slate-100">
+<div class="grid gap-3 sm:grid-cols-2"><div><label for="vtipo" class="block text-sm font-bold text-forest mb-1">Tipo</label><select id="vtipo" class="${campo}">${TIPOS_VIDEO.map((t) => `<option>${t}</option>`).join("")}</select></div>
+<div><label for="vc" class="block text-sm font-bold text-forest mb-1">Centro o zona (opcional)</label><input id="vc" maxlength="60" class="${campo}" placeholder="Ej.: CCAV Sahagún"></div></div>
+<input id="vweb" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
+<label class="flex gap-3 items-start text-sm text-slateEco"><input type="checkbox" id="vok" class="mt-0.5 w-6 h-6 shrink-0 accent-emerald-700"><span>El video es mío o de mi grupo y autorizo que mi nombre y el video se muestren en esta página. No aparecen niños ni personas sin su permiso.</span></label>
+<button id="vbtn" type="submit" class="w-full min-h-[52px] rounded-xl bg-forest hover:bg-emeraldEco text-white font-bold">Enviar video</button><div id="vmsg" role="status"></div>
+<p class="text-xs text-slateEco">El equipo revisa el video antes de publicarlo. Cuando lo apruebe, aparecerá en la sección «Proyectos».</p></form>`,
+  );
+  $("#vl").addEventListener("input", () => {
+    const id = ytId($("#vl").value),
+      im = $("#vprev");
+    im.classList.toggle("hidden", !id);
+    if (id) im.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+  });
+  $("#fvideo").addEventListener("submit", enviarVideo);
+}
+async function enviarVideo(ev) {
+  ev.preventDefault();
+  const titulo = $("#vt").value.trim(),
+    descripcion = $("#vd").value.trim(),
+    id = ytId($("#vl").value);
+  if (!U()) return msg("vmsg", "Entra con tu cuenta para compartir un video.", false);
+  if (titulo.length < 3) return msg("vmsg", "Escribe un título corto para el video.", false);
+  if (descripcion.length < 10) return msg("vmsg", "Cuenta en una o dos frases qué materiales usaste y qué se aprende.", false);
+  if (!id) return msg("vmsg", "El enlace no parece de YouTube. Copia el enlace completo del video (youtube.com o youtu.be).", false);
+  if (!$("#vok").checked) return msg("vmsg", "Marca la casilla de autorización para poder publicar.", false);
+  const esp = frenado("eco_t_video", 30);
+  if (esp) return msg("vmsg", `Espera ${esp} segundos antes de enviar otro video.`, false);
+  if ($("#vweb").value) return msg("vmsg", "¡Gracias! Tu video será revisado antes de publicarse.", true);
+  ocupado("vbtn", true, "Enviando…");
+  try {
+    await Nube.enviarVideo({ nombre: U().nombre, titulo, descripcion, tipo: $("#vtipo").value, centro: $("#vc").value.trim() || null, video_id: id });
+    Nube.lsSet("eco_t_video", Date.now());
+    $("#fvideo").innerHTML = `<div class="rounded-2xl bg-sage p-4 text-sm text-forest font-semibold" role="status">¡Gracias, ${esc(U().nombre)}! Tu video fue enviado y será revisado antes de publicarse.</div><button type="button" data-act="cerrar" class="mt-4 w-full min-h-[48px] rounded-xl bg-forest text-white font-bold">Cerrar</button>`;
+    return;
+  } catch (e) {
+    msg("vmsg", e.message, false);
+  }
+  ocupado("vbtn", false, "Enviar video");
+}
+
 let RV = 0;
 function abrirResena() {
   if (!U()) return pedirIngreso("Entra con tu cuenta para dejar una reseña (sin correo, solo usuario y contraseña).", abrirResena);
@@ -821,9 +919,10 @@ async function revisarPendientes(silencio) {
     const r = await Nube.resumen(),
       f = +r.pendientes_fotos || 0,
       rs = +r.pendientes_resenas || 0,
-      n = f + rs;
+      vd = +r.pendientes_videos || 0,
+      n = f + rs + vd;
     if (PEND >= 0 && n > PEND && !silencio) {
-      const txt = `Nuevo por aprobar: ${f ? f + " foto" + (f > 1 ? "s" : "") : ""}${f && rs ? " y " : ""}${rs ? rs + " reseña" + (rs > 1 ? "s" : "") : ""}`;
+      const txt = "Nuevo por aprobar: " + [f ? f + " foto" + (f > 1 ? "s" : "") : "", rs ? rs + " reseña" + (rs > 1 ? "s" : "") : "", vd ? vd + " video" + (vd > 1 ? "s" : "") : ""].filter(Boolean).join(", ");
       toast(txt);
       try {
         if ("Notification" in window && Notification.permission == "granted") new Notification("ECOACCIÓN SAN ROQUE", { body: txt });
@@ -865,7 +964,7 @@ function textoGrande(on, guardar) {
 }
 
 /* Cuál parte de la página se está viendo (para marcar el menú) */
-const PARTES = ["inicio", "reciclar", "curiosidades", "talleres", "reutilizar", "vecinos", "comunidad", "impacto", "planeta", "acerca"];
+const PARTES = ["inicio", "reciclar", "curiosidades", "talleres", "reutilizar", "aportes", "vecinos", "comunidad", "impacto", "planeta", "acerca"];
 let SPY = 0,
   PLANETA_HOY = false;
 function espiar() {
@@ -1010,6 +1109,8 @@ const ACC = {
     lightbox(LB.lista, LB.i);
   },
   "subir-foto": abrirSubirFoto,
+  "subir-video": abrirSubirVideo,
+  "video-ver": (b) => verVideo(+b.dataset.i),
   "dejar-resena": abrirResena,
   estrella: (b) => setEstrellas(+b.dataset.n),
 };
@@ -1083,7 +1184,7 @@ async function cargarAvisos() {
 }
 
 /* Enlaces de la versión anterior (QR de los folletos, marcadores) → a su lugar nuevo */
-const ALIAS = { album: "vecinos", fotos: "vecinos", ranking: "impacto", galeria: "comunidad", resenas: "comunidad", casa: "reutilizar", tutorial: "reutilizar", reutiliza: "reutilizar", microtalleres: "talleres", inicio: "inicio" };
+const ALIAS = { videos: "aportes", proyectos: "aportes", red: "aportes", album: "vecinos", fotos: "vecinos", ranking: "impacto", galeria: "comunidad", resenas: "comunidad", casa: "reutilizar", tutorial: "reutilizar", reutiliza: "reutilizar", microtalleres: "talleres", inicio: "inicio" };
 function irAlias() {
   const h = (location.hash || "").slice(1);
   if (ALIAS[h]) history.replaceState(null, "", "#" + ALIAS[h]), document.getElementById(ALIAS[h])?.scrollIntoView();
@@ -1099,6 +1200,7 @@ filtrarTutoriales();
 pintarTalleres();
 pintarPlaneta();
 cargarFotosComunidad();
+cargarVideos();
 cargarAvisos();
 cargarResenas();
 cargarImpacto();

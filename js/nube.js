@@ -219,6 +219,10 @@ const Nube = (() => {
       );
       return L.map((f) => ({ ...f, url: fotoUrl(f.archivo) }));
     },
+    videos: () =>
+      http("/rest/v1/videos?select=id,nombre,titulo,descripcion,tipo,centro,video_id,creada&aprobada=eq.true&order=creada.desc&limit=60"),
+    enviarVideo: (v) =>
+      http("/rest/v1/videos", { metodo: "POST", cuerpo: v, extra: { Prefer: "return=minimal" } }),
     avisos: () => http("/rest/v1/avisos?select=id,titulo,texto,fijado,creada&publicada=eq.true&order=fijado.desc,creada.desc&limit=8"),
     async documentos() {
       const L = await http("/rest/v1/documentos?select=id,titulo,descripcion,archivo,creada&order=creada.desc&limit=20");
@@ -375,7 +379,8 @@ const Nube = (() => {
     UK = "eco_demo_us",
     SDK = "eco_demo_ses";
   const D = () => {
-    const d = lsGet(DK, { resenas: [], fotos: [], visitas: [], metas: {}, notas: [], avisos: [], docs: [] });
+    const d = lsGet(DK, { resenas: [], fotos: [], videos: [], visitas: [], metas: {}, notas: [], avisos: [], docs: [] });
+    d.videos = d.videos || [];
     d.avisos = d.avisos || [];
     d.docs = d.docs || [];
     d.notas = d.notas || [];
@@ -435,9 +440,11 @@ const Nube = (() => {
         cuentas: Object.keys(US()).length,
         resenas: ap.length,
         fotos: d.fotos.filter((f) => f.aprobada).length,
+        videos: d.videos.filter((v) => v.aprobada).length,
         promedio: ap.length ? Math.round((ap.reduce((s, r) => s + r.estrellas, 0) / ap.length) * 10) / 10 : 0,
         pendientes_resenas: d.resenas.length - ap.length,
         pendientes_fotos: d.fotos.filter((f) => !f.aprobada).length,
+        pendientes_videos: d.videos.filter((v) => !v.aprobada).length,
         metas: { ...METAS0, ...d.metas },
       };
     },
@@ -452,6 +459,15 @@ const Nube = (() => {
     },
     async fotos() {
       return D().fotos.filter((f) => f.aprobada).sort((a, b) => b.t - a.t).map((f) => ({ ...f, creada: new Date(f.t).toISOString() }));
+    },
+    async videos() {
+      return D().videos.filter((v) => v.aprobada).sort((a, b) => b.t - a.t).map((v) => ({ ...v, creada: new Date(v.t).toISOString() }));
+    },
+    async enviarVideo(v) {
+      const p = necesitaCuenta(),
+        d = D();
+      d.videos.push({ ...v, nombre: p.nombre, usuario_id: p.id, id: uid(), aprobada: false, t: Date.now() });
+      guardarD(d);
     },
     async avisos() {
       return D().avisos.filter((a) => a.publicada).sort((a, b) => (b.fijado - a.fijado) || (b.t - a.t)).map((a) => ({ ...a, creada: new Date(a.t).toISOString() }));
@@ -546,7 +562,7 @@ const Nube = (() => {
         const x = d[tabla].find((y) => y.id == id);
         if (x) x.aprobada = v;
         guardarD(d);
-        actD("moderacion", `${v ? "Aprobó" : "Ocultó"} ${tabla == "fotos" ? "la foto «" + ((x && x.titulo) || "") + "»" : "una reseña"} de ${(x && x.nombre) || "alguien"}`);
+        actD("moderacion", `${v ? "Aprobó" : "Ocultó"} ${tabla == "fotos" ? "la foto «" + ((x && x.titulo) || "") + "»" : tabla == "videos" ? "el video «" + ((x && x.titulo) || "") + "»" : "una reseña"} de ${(x && x.nombre) || "alguien"}`);
       },
       async borrar(tabla, item) {
         necesitaStaff();
@@ -554,7 +570,7 @@ const Nube = (() => {
         const d = D();
         d[tabla] = d[tabla].filter((y) => y.id != item.id);
         guardarD(d);
-        actD("moderacion", `Eliminó ${tabla == "fotos" ? "la foto «" + (item.titulo || "") + "»" : "una reseña"} de ${item.nombre || "alguien"}`);
+        actD("moderacion", `Eliminó ${tabla == "fotos" ? "la foto «" + (item.titulo || "") + "»" : tabla == "videos" ? "el video «" + (item.titulo || "") + "»" : "una reseña"} de ${item.nombre || "alguien"}`);
       },
       async avisosTodos() {
         necesitaStaff();
@@ -649,6 +665,7 @@ const Nube = (() => {
         const d = D();
         d.resenas = d.resenas.filter((r) => r.usuario_id != id);
         d.fotos = d.fotos.filter((f) => f.usuario_id != id);
+        d.videos = d.videos.filter((v) => v.usuario_id != id);
         d.notas = d.notas.filter((n) => n.usuario_id != id);
         guardarD(d);
         delete u[x.usuario];
@@ -676,6 +693,7 @@ const Nube = (() => {
         const d = D();
         d.resenas = d.resenas.filter((r) => r.usuario_id && !ids.has(r.usuario_id));
         d.fotos = d.fotos.filter((f) => f.usuario_id && !ids.has(f.usuario_id));
+        d.videos = d.videos.filter((v) => v.usuario_id && !ids.has(v.usuario_id));
         d.notas = d.notas.filter((n) => !ids.has(n.usuario_id));
         if (visitas) d.visitas = [];
         if (actividad) d.act = [];
@@ -698,6 +716,7 @@ const Nube = (() => {
         d.notas.forEach((n, i) => out.push({ id: "n" + i, tipo: "taller", detalle: `Taller ${n.taller + 1}: ${n.puntaje}%`, usuario_id: n.usuario_id, t: n.t }));
         d.resenas.forEach((r) => out.push({ id: "e" + r.id, tipo: "resena", detalle: `Escribió una reseña de ${r.estrellas} estrellas`, usuario_id: r.usuario_id, t: r.t }));
         d.fotos.forEach((f) => out.push({ id: "f" + f.id, tipo: "foto", detalle: `Subió la foto «${f.titulo}»`, usuario_id: f.usuario_id, t: f.t }));
+        d.videos.forEach((v) => out.push({ id: "v" + v.id, tipo: "video", detalle: `Envió el video «${v.titulo}»`, usuario_id: v.usuario_id, t: v.t }));
         (d.act || []).forEach((a) => out.push(a));
         return out.sort((a, b) => b.t - a.t).slice(0, 400).map((a) => ({ id: a.id, tipo: a.tipo, detalle: a.detalle, creada: new Date(a.t).toISOString(), usuario_id: a.usuario_id, perfiles: quien(a.usuario_id) }));
       },

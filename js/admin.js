@@ -5,7 +5,7 @@ PANEL DEL EQUIPO (#adm): moderación, calificaciones, usuarios, actividad, visit
    Jesús (máster): todo lo anterior + rechazar, borrar, roles, actividad, metas y limpieza.
    Usa los estilos del bloque .legacy (css/legacy.css), retocados con los colores nuevos.
    ============================================================ */
-let ADM = { resenas: [], fotos: [] },
+let ADM = { resenas: [], fotos: [], videos: [] },
   ADM_TAB = "pend";
 function admTab(t) {
   ADM_TAB = t;
@@ -25,6 +25,8 @@ const itemRes = (r, pub) =>
   `<div class="card rv">${estr(r.estrellas)}<p>${esc(r.comentario)}</p><p class="note"><b>${esc(r.nombre)}</b>${deQuien(r)} · ${fecha(r.creada)}</p>${acciones("resenas", r.id, pub)}</div>`;
 const itemFoto = (f, pub) =>
   `<div class="card rv"><img src="${esc(f.url)}" alt="${esc(f.titulo)}" style="width:100%;max-width:260px;border-radius:10px;display:block"><p><b>${esc(f.titulo)}</b>${f.descripcion ? "<br>" + esc(f.descripcion) : ""}</p><p class="note">${esc(f.categoria)} · <b>${esc(f.nombre)}</b>${deQuien(f)} · ${fecha(f.creada)}</p>${acciones("fotos", f.id, pub)}</div>`;
+const itemVideo = (v, pub) =>
+  `<div class="card rv"><a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.video_id)}" target="_blank" rel="noopener" aria-label="Ver el video en YouTube (se abre en otra pestaña)"><img src="https://i.ytimg.com/vi/${esc(v.video_id)}/hqdefault.jpg" alt="Vista previa del video" style="width:100%;max-width:260px;border-radius:10px;display:block"></a><p><b>${esc(v.titulo)}</b>${v.descripcion ? "<br>" + esc(v.descripcion) : ""}</p><p class="note">${esc(v.tipo)}${v.centro ? " · " + esc(v.centro) : ""} · <b>${esc(v.nombre)}</b>${deQuien(v)} · ${fecha(v.creada)}</p><p class="note"><a href="https://www.youtube.com/watch?v=${encodeURIComponent(v.video_id)}" target="_blank" rel="noopener">Ver el video completo en YouTube</a> (revísalo antes de aprobar)</p>${acciones("videos", v.id, pub)}</div>`;
 const acciones = (t, id, pub) =>
   esAdmin()
     ? `<div>${pub ? `<button class="btn o" onclick="admAcc('${t}','${id}','ocultar')">Ocultar</button>` : `<button class="btn" onclick="admAcc('${t}','${id}','publicar')">✔ Aprobar y publicar</button>`}<button class="btn o bad" onclick="admAcc('${t}','${id}','borrar',this)">${pub ? "Borrar" : "✖ Rechazar"}</button></div>`
@@ -48,21 +50,24 @@ async function admRender(nota) {
   box.innerHTML = "Cargando panel…";
   try {
     const r = await Nube.resumen(),
-      npend = (+r.pendientes_fotos || 0) + (+r.pendientes_resenas || 0);
+      npend = (+r.pendientes_fotos || 0) + (+r.pendientes_resenas || 0) + (+r.pendientes_videos || 0);
     PEND = npend;
     pintarChip();
     const tabs = [["pend", `Pendientes${npend ? " (" + npend + ")" : ""}`], ["notas", "Progreso"], ["pub", "Publicaciones"], ...(admin ? [["usuarios", "Usuarios"], ["act", "Actividad"]] : []), ["visitas", admin ? "Visitas y metas" : "Visitas"]];
     if (!tabs.some((t) => t[0] == ADM_TAB)) ADM_TAB = "pend";
     let cuerpo = "";
     if (ADM_TAB == "pend") {
-      const [rs, fs] = await Promise.all([Nube.admin.lista("resenas"), Nube.admin.lista("fotos")]);
-      ADM = { resenas: rs, fotos: fs };
+      const [rs, fs, vs] = await Promise.all([Nube.admin.lista("resenas"), Nube.admin.lista("fotos"), Nube.admin.lista("videos").catch(() => [])]);
+      ADM = { resenas: rs, fotos: fs, videos: vs };
       const pr = rs.filter((x) => !x.aprobada),
-        pf = fs.filter((x) => !x.aprobada);
-      cuerpo = `<h2>Por aprobar (${pr.length + pf.length})</h2>
+        pf = fs.filter((x) => !x.aprobada),
+        pv = vs.filter((x) => !x.aprobada);
+      cuerpo = `<h2>Por aprobar (${pr.length + pf.length + pv.length})</h2>
 <p><button class="btn o" onclick="activarNotificaciones()">Activar avisos en este dispositivo</button></p><p class="note">Con la página abierta se revisa cada 25 segundos y te sale un aviso cuando alguien sube algo. Para avisos aunque la página esté cerrada, usa el aviso por Telegram (ver guía).</p>
+<h3>Videos de la red (${pv.length})</h3>${pv.length ? `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${pv.map((x) => itemVideo(x, false)).join("")}</div>` : `<p class="note">No hay videos pendientes.</p>`}
 <h3>Fotos (${pf.length})</h3>${pf.length ? `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${pf.map((x) => itemFoto(x, false)).join("")}</div>` : `<p class="note">No hay fotos pendientes.</p>`}
 <h3>Reseñas (${pr.length})</h3>${pr.length ? pr.map((x) => itemRes(x, false)).join("") : `<p class="note">No hay reseñas pendientes.</p>`}
+<details class="card"><summary>Videos publicados (${vs.length - pv.length})</summary><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${vs.filter((x) => x.aprobada).map((x) => itemVideo(x, true)).join("") || `<p class="note">Ninguno.</p>`}</div></details>
 <details class="card"><summary>Reseñas publicadas (${rs.length - pr.length})</summary>${rs.filter((x) => x.aprobada).map((x) => itemRes(x, true)).join("") || `<p class="note">Ninguna.</p>`}</details>
 <details class="card"><summary>Fotos publicadas (${fs.length - pf.length})</summary><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${fs.filter((x) => x.aprobada).map((x) => itemFoto(x, true)).join("") || `<p class="note">Ninguna.</p>`}</div></details>`;
     } else if (ADM_TAB == "notas") {
@@ -144,7 +149,7 @@ ${DC.length ? DC.map((d) => `<div class="card"><p><b>${esc(d.titulo)}</b><br><sp
     } else {
       const dias = await Nube.admin.porDia(14),
         m = r.metas || {};
-      cuerpo = `<h2>Visitas</h2><div class="grid"><div class="card"><div class="big">${r.personas}</div>Personas distintas</div><div class="card"><div class="big">${r.ingresos}</div>Ingresos totales</div><div class="card"><div class="big">${r.cuentas ?? "–"}</div>Cuentas creadas</div><div class="card"><div class="big">${r.resenas}</div>Reseñas publicadas${r.resenas ? ` · ${String(r.promedio).replace(".", ",")} ` : ""}</div><div class="card"><div class="big">${r.fotos}</div>Fotos publicadas</div></div>
+      cuerpo = `<h2>Visitas</h2><div class="grid"><div class="card"><div class="big">${r.personas}</div>Personas distintas</div><div class="card"><div class="big">${r.ingresos}</div>Ingresos totales</div><div class="card"><div class="big">${r.cuentas ?? "–"}</div>Cuentas creadas</div><div class="card"><div class="big">${r.resenas}</div>Reseñas publicadas${r.resenas ? ` · ${String(r.promedio).replace(".", ",")} ` : ""}</div><div class="card"><div class="big">${r.fotos}</div>Fotos publicadas</div><div class="card"><div class="big">${r.videos ?? 0}</div>Videos publicados</div></div>
 <h3>Últimos 14 días <span class="note">(número = día del mes)</span></h3><div class="card">${graficaDias(dias)}<p class="note">«Personas distintas» cuenta cada navegador una vez; si alguien entra desde dos celulares, cuenta como dos.</p></div>
 <h2>Metas</h2>${admin ? "" : `<p class="note">Solo el administrador máster puede cambiar las metas.</p>`}<form class="card formc" onsubmit="admMetas(event)"><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${[["meta_personas", "Personas"], ["meta_ingresos", "Ingresos"], ["meta_resenas", "Reseñas"], ["meta_fotos", "Fotos"]].map(([k, t]) => `<div><label for="${k}">${t}</label><input id="${k}" type="number" min="0" max="1000000" value="${m[k] ?? 0}" ${admin ? "" : "disabled"}></div>`).join("")}</div>${admin ? `<button class="btn" type="submit">Guardar metas</button>` : ""}</form>`;
     }
@@ -163,7 +168,7 @@ let admTimer;
 /* ---- Actividad: todo lo que hacen las personas (solo administrador máster) ---- */
 let ACT = [],
   ACT_F = "todo";
-const ACT_TIPOS = { entrada: ["", "Entradas"], registro: ["", "Cuentas nuevas"], taller: ["", "Talleres"], foto: ["", "Fotos"], resena: ["", "Reseñas"], moderacion: ["", "Moderación"], rol: ["", "Cambios de rol"], solicitud: ["", "Solicitudes"] };
+const ACT_TIPOS = { entrada: ["", "Entradas"], registro: ["", "Cuentas nuevas"], taller: ["", "Talleres"], foto: ["", "Fotos"], video: ["", "Videos"], resena: ["", "Reseñas"], moderacion: ["", "Moderación"], rol: ["", "Cambios de rol"], solicitud: ["", "Solicitudes"] };
 function actividadVista() {
   const hoy = new Date().toDateString(),
     h = ACT.filter((a) => new Date(a.creada).toDateString() == hoy),

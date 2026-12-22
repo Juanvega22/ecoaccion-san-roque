@@ -125,6 +125,17 @@ Para que funcione, **vuelve a ejecutar `sql/supabase-setup.sql`** (es seguro rep
    ```
 5. Prueba subiendo una foto con otra cuenta: debe llegarte un mensaje.
 
+## 7b. Videos de la red (proyecto integrador)
+
+La sección **Proyectos de la Red** deja que compañeros del centro y de la zona envíen el **título, la descripción y el enlace de YouTube** de su video paso a paso. **Nada se publica solo**: el administrador máster o el subadministrador lo aprueba en el panel, en *Pendientes → Videos de la red* (se ve la miniatura y el enlace para revisarlo antes de aprobar).
+
+Para activarla (una sola vez):
+1. En Supabase abre **SQL Editor → New query**.
+2. Pega todo el contenido de `sql/videos-red.sql` y pulsa **Run**. Debe responder «videos listo».
+3. Recarga la página. Quien quiera compartir un video entra con su cuenta y pulsa **Compartir mi video**.
+
+Detalles: se guarda solo el código del video (no se aceptan otros enlaces), solo el equipo puede aprobar (y solo el máster rechaza o borra), y el video se reproduce con YouTube en modo privacidad mejorada. Los videos **Privados** de YouTube no se pueden ver: deben ser «No listado» o «Público».
+
 ## 8. Cómo conectar y consumir cada API (para explicarlo y para ampliarlo)
 
 La página es estática: no tiene servidor propio. Todo lo «dinámico» sale de **APIs** a las que el navegador llama con `fetch()`. Hay tres familias:

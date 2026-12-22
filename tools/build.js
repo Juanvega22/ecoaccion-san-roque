@@ -109,6 +109,13 @@ const reutilizar = sec("reutilizar", "py-12 sm:py-16 scroll-mt-20",
 <div id="tut-mas-caja" class="mt-6 text-center"><button type="button" id="tut-mas" data-act="tut-mas" class="inline-flex items-center justify-center gap-2 min-h-[52px] px-6 rounded-xl bg-white hover:bg-sage border border-borderEco text-forest font-bold transition-colors">Ver los ${nTut} tutoriales ${ico("down", "w-5 h-5")}</button></div>
 <p id="tut-vacio" class="hidden mt-4 rounded-2xl bg-white border border-borderEco p-5 text-sm text-slateEco">No encontré tutoriales con esa palabra. Prueba con otra: botella, caja, frasco, lata, hoja, tela…</p>`);
 
+/* ---------- Proyectos de la Red (videos de los compañeros) ---------- */
+const paso = (n, t) => `<li class="flex items-start gap-3"><span class="w-8 h-8 shrink-0 rounded-full bg-forest text-white text-sm font-extrabold flex items-center justify-center">${n}</span><span class="pt-1 text-sm text-ink leading-snug">${t}</span></li>`;
+const aportes = sec("aportes", "py-12 sm:py-16 scroll-mt-20",
+  encabezado("Proyectos de la Red", "Aprendemos juntos, paso a paso", "Videos de compañeros del centro y de toda la zona que muestran cómo hicieron escobas, macetas y otros objetos con materiales reciclados. Cada video se publica cuando el equipo lo revisa.") +
+  `<div class="rounded-2xl bg-sage border border-borderEco p-5 sm:p-6 mb-6 grid gap-5 lg:grid-cols-12 lg:items-center reveal"><div class="lg:col-span-8"><h3 class="font-display font-extrabold text-lg text-forest mb-3">¿Hiciste un proyecto con materiales reciclados?</h3><ol class="grid gap-3 sm:grid-cols-3">${paso(1, "Grábalo paso a paso, con los materiales y lo que se aprende.")}${paso(2, "Súbelo a YouTube como «No listado» o «Público».")}${paso(3, "Pega aquí el enlace con un título y una descripción.")}</ol></div><div class="lg:col-span-4 lg:text-right"><button type="button" data-act="subir-video" class="inline-flex items-center justify-center gap-2 w-full lg:w-auto min-h-[52px] px-6 rounded-xl bg-forest hover:bg-emeraldEco text-white font-bold transition-colors">${ico("video", "w-5 h-5")}Compartir mi video</button></div></div>
+<ul id="vid-lista" class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3" aria-live="polite"><li class="col-span-full text-sm text-slateEco">Cargando…</li></ul>`);
+
 /* ---------- Comunidad ---------- */
 const ALBUM_CAT = "Álbum"; // las fotos de GAL con esta categoría salen en el carrusel «Vecinos usando ECOACCIÓN»
 const albumFotos = GAL.map((p, i) => [p, i]).filter(([p]) => p.cat == ALBUM_CAT);
@@ -150,8 +157,8 @@ const acerca = sec("acerca", "py-12 sm:py-16 scroll-mt-20",
   ].map(([t, x]) => `<article class="reveal rounded-2xl bg-white border border-borderEco p-5 shadow-card"><h3 class="font-display font-extrabold text-forest">${t}</h3><p class="mt-1 text-sm text-slateEco leading-relaxed">${x}</p></article>`).join("")}</div>`);
 
 /* ---------- Estructura general ---------- */
-const NAV = [["reciclar", "Reciclar"], ["curiosidades", "Datos curiosos"], ["talleres", "Micro-talleres"], ["reutilizar", "Reutiliza"], ...(albumFotos.length ? [["vecinos", "Vecinos"]] : []), ["comunidad", "Comunidad"], ["impacto", "Ranking"]];
-const MENU_MOVIL = [["inicio", "Inicio", "home"], ["reciclar", "Reciclar", "recycle"], ["curiosidades", "Datos curiosos", "bulb"], ["talleres", "Micro-talleres", "book"], ["reutilizar", "Reutiliza", "wrench"], ...(albumFotos.length ? [["vecinos", "Vecinos usando ECOACCIÓN", "camera"]] : []), ["comunidad", "Comunidad", "users"], ["impacto", "Impacto y ranking", "trophy"], ["planeta", "El planeta hoy", "globe"], ["acerca", "Sobre el proyecto", "info"]];
+const NAV = [["reciclar", "Reciclar"], ["curiosidades", "Datos curiosos"], ["talleres", "Micro-talleres"], ["reutilizar", "Reutiliza"], ["aportes", "Proyectos"], ...(albumFotos.length ? [["vecinos", "Vecinos"]] : []), ["comunidad", "Comunidad"], ["impacto", "Ranking"]];
+const MENU_MOVIL = [["inicio", "Inicio", "home"], ["reciclar", "Reciclar", "recycle"], ["curiosidades", "Datos curiosos", "bulb"], ["talleres", "Micro-talleres", "book"], ["reutilizar", "Reutiliza", "wrench"], ["aportes", "Proyectos de la Red", "video"], ...(albumFotos.length ? [["vecinos", "Vecinos usando ECOACCIÓN", "camera"]] : []), ["comunidad", "Comunidad", "users"], ["impacto", "Impacto y ranking", "trophy"], ["planeta", "El planeta hoy", "globe"], ["acerca", "Sobre el proyecto", "info"]];
 const BOTTOM = [["inicio", "Inicio", "home"], ["reciclar", "Reciclar", "recycle"], ["talleres", "Talleres", "book"], ["reutilizar", "Reutiliza", "wrench"], ["comunidad", "Comunidad", "users"]];
 const desc = "ECOACCIÓN SAN ROQUE: plataforma comunitaria de educación ambiental del barrio San Roque (Sahagún, Córdoba). Aprende a reciclar, reutiliza lo que tienes en casa y supera micro-talleres.";
 const html = `<!DOCTYPE html>
@@ -199,6 +206,7 @@ ${reciclar}
 ${curiosidades}
 ${talleres}
 ${reutilizar}
+${aportes}
 ${vecinos}
 ${comunidad}
 ${impacto}
