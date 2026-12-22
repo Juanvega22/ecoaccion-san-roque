@@ -125,16 +125,16 @@ Para que funcione, **vuelve a ejecutar `sql/supabase-setup.sql`** (es seguro rep
    ```
 5. Prueba subiendo una foto con otra cuenta: debe llegarte un mensaje.
 
-## 7b. Videos de la red (proyecto integrador)
+## 7b. Proyectos de la Red (videos e imágenes de los compañeros)
 
-La sección **Proyectos de la Red** deja que compañeros del centro y de la zona envíen el **título, la descripción y el enlace de YouTube** de su video paso a paso. **Nada se publica solo**: el administrador máster o el subadministrador lo aprueba en el panel, en *Pendientes → Videos de la red* (se ve la miniatura y el enlace para revisarlo antes de aprobar).
+La sección **Proyectos** de la página muestra los videos (de YouTube) e imágenes de los proyectos de los compañeros del centro y de la zona. **Los publica el equipo desde el panel**: *Panel → pestaña «Proyectos de la Red»*. Se pone el tipo (Tutorial, Experiencia o Testimonio), el título, la descripción, quién lo hizo, el enlace de YouTube y/o una imagen. La sección y su entrada del menú **solo aparecen cuando hay al menos un proyecto publicado**.
 
 Para activarla (una sola vez):
 1. En Supabase abre **SQL Editor → New query**.
-2. Pega todo el contenido de `sql/videos-red.sql` y pulsa **Run**. Debe responder «videos listo».
-3. Recarga la página. Quien quiera compartir un video entra con su cuenta y pulsa **Compartir mi video**.
+2. Pega todo el contenido de `sql/proyectos-red.sql` y pulsa **Run**. Debe responder «proyectos listo».
+3. Entra al panel y publica el primero.
 
-Detalles: se guarda solo el código del video (no se aceptan otros enlaces), solo el equipo puede aprobar (y solo el máster rechaza o borra), y el video se reproduce con YouTube en modo privacidad mejorada. Los videos **Privados** de YouTube no se pueden ver: deben ser «No listado» o «Público».
+Detalles: tanto el máster como el subadministrador pueden publicar y ocultar; solo el máster borra. Los videos de YouTube deben estar como «No listado» o «Público» (los «Privado» no se pueden ver). Se guarda solo el código del video, y se reproduce con YouTube en modo privacidad mejorada.
 
 ## 8. Cómo conectar y consumir cada API (para explicarlo y para ampliarlo)
 
