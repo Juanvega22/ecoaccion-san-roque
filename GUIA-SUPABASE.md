@@ -125,6 +125,8 @@ Para que funcione, **vuelve a ejecutar `sql/supabase-setup.sql`** (es seguro rep
    ```
 5. Prueba subiendo una foto con otra cuenta: debe llegarte un mensaje.
 
+**C) Avisos y informes al correo de Cartonet (opcional):** correo inmediato cuando suben una foto o reseña por aprobar, resumen diario y un informe semanal con gráficas del impacto. Todo está explicado paso a paso en **`GUIA-CORREO.md`** (archivos `sql/avisos-correo.txt` y `apps-script/Codigo.gs`).
+
 ## 7b. Proyectos de la Red (videos e imágenes de los compañeros)
 
 La sección **Proyectos** de la página muestra los videos (de YouTube) e imágenes de los proyectos de los compañeros del centro y de la zona. **Los publica el equipo desde el panel**: *Panel → pestaña «Proyectos de la Red»*. Se pone el tipo (Tutorial, Experiencia o Testimonio), el título, la descripción, quién lo hizo, el enlace de YouTube y/o una imagen. La sección y su entrada del menú **solo aparecen cuando hay al menos un proyecto publicado**.
