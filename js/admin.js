@@ -46,6 +46,7 @@ async function admRender(nota) {
   }
   const admin = esAdmin();
   box.innerHTML = "Cargando panel…";
+  let barra = "";   // la barra de pestañas: si una pestaña falla, se sigue mostrando para poder volver a las demás
   try {
     const r = await Nube.resumen(),
       npend = (+r.pendientes_fotos || 0) + (+r.pendientes_resenas || 0);
@@ -53,6 +54,8 @@ async function admRender(nota) {
     pintarChip();
     const tabs = [["pend", `Pendientes${npend ? " (" + npend + ")" : ""}`], ["notas", "Progreso"], ["pub", "Publicaciones"], ["proy", "Proyectos de la Red"], ...(admin ? [["usuarios", "Usuarios"], ["act", "Actividad"]] : []), ["visitas", admin ? "Visitas y metas" : "Visitas"]];
     if (!tabs.some((t) => t[0] == ADM_TAB)) ADM_TAB = "pend";
+    barra = `<p><span class="rol rol-${p.rol}">${ROLES[p.rol]}</span> <button class="btn o" onclick="admRender()">↻ Actualizar</button></p>
+<div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" aria-selected="${ADM_TAB == k}" class="${ADM_TAB == k ? "on" : ""}" onclick="admTab('${k}')">${t}</button>`).join("")}</div>`;
     let cuerpo = "";
     if (ADM_TAB == "pend") {
       const [rs, fs] = await Promise.all([Nube.admin.lista("resenas"), Nube.admin.lista("fotos")]);
@@ -165,11 +168,10 @@ ${PL.length ? PL.map((p) => `<div class="card">${p.video_id || p.url ? `<img src
 <h3>Últimos 14 días <span class="note">(número = día del mes)</span></h3><div class="card">${graficaDias(dias)}<p class="note">«Personas distintas» cuenta cada navegador una vez; si alguien entra desde dos celulares, cuenta como dos.</p></div>
 <h2>Metas</h2>${admin ? "" : `<p class="note">Solo el administrador máster puede cambiar las metas.</p>`}<form class="card formc" onsubmit="admMetas(event)"><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${[["meta_personas", "Personas"], ["meta_ingresos", "Ingresos"], ["meta_resenas", "Reseñas"], ["meta_fotos", "Fotos"]].map(([k, t]) => `<div><label for="${k}">${t}</label><input id="${k}" type="number" min="0" max="1000000" value="${m[k] ?? 0}" ${admin ? "" : "disabled"}></div>`).join("")}</div>${admin ? `<button class="btn" type="submit">Guardar metas</button>` : ""}</form>`;
     }
-    box.innerHTML = `${avisoDemo()}${nota ? `<div class="fb okm" role="status">${esc(nota)}</div>` : ""}<p><span class="rol rol-${p.rol}">${ROLES[p.rol]}</span> <button class="btn o" onclick="admRender()">↻ Actualizar</button></p>
-<div class="tabs" role="tablist">${tabs.map(([k, t]) => `<button role="tab" aria-selected="${ADM_TAB == k}" class="${ADM_TAB == k ? "on" : ""}" onclick="admTab('${k}')">${t}</button>`).join("")}</div>${cuerpo}`;
+    box.innerHTML = `${avisoDemo()}${nota ? `<div class="fb okm" role="status">${esc(nota)}</div>` : ""}${barra}${cuerpo}`;
   } catch (e) {
     if (e.sesion) box.innerHTML = pedirCuenta(e.message);
-    else box.innerHTML = `<div class="fb errm" role="alert">${esc(e.message)}</div><button class="btn" onclick="admRender()">Reintentar</button>`;
+    else box.innerHTML = `${barra}<div class="fb errm" role="alert">${esc(e.message)}</div><button class="btn" onclick="admRender()">Reintentar</button>`;
   }
 }
 const admError = (m) => {
