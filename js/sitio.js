@@ -609,23 +609,62 @@ function albumIr(i) {
   const li = its[Math.max(0, Math.min(its.length - 1, i))];
   pista.scrollTo({ left: li.offsetLeft - (pista.clientWidth - li.offsetWidth) / 2, behavior: "smooth" });
 }
+const ALBUM_MS = 4200;
+let ALBUM_IDX = -1,
+  ALBUM_PAUSA = false;
 function albumPuntos() {
-  const pts = $("#album-puntos");
+  const pts = $("#album-pista") && $("#album-puntos");
   if (!pts) return;
   const a = albumActual();
+  if (a == ALBUM_IDX) return;
+  ALBUM_IDX = a;
+  albumItems().forEach((li, i) => li.classList.toggle("alb-on", i == a));
   pts.innerHTML = albumItems()
-    .map((_, i) => `<button type="button" data-act="album-ir" data-i="${i}" tabindex="-1" class="h-2 rounded-full transition-all ${i == a ? "w-5 bg-emeraldEco" : "w-2 bg-borderEco"}"></button>`)
+    .map((_, i) => `<button type="button" data-act="album-ir" data-i="${i}" tabindex="-1" aria-hidden="true" class="alb-punto ${i == a ? "alb-punto-on" : ""}"><span style="animation-duration:${ALBUM_MS}ms"></span></button>`)
     .join("");
+  pts.classList.toggle("alb-pausa", ALBUM_PAUSA);
 }
+// Movimiento: pasa sola cada pocos segundos (solo si se está viendo y nadie la toca), la foto central crece y se mueve suave
 (function () {
-  const pista = $("#album-pista");
+  const pista = $("#album-pista"),
+    caja = $("#album");
   if (!pista) return;
   albumPuntos();
-  let t = 0;
+  let raf = 0,
+    visible = false,
+    reloj = 0;
   pista.addEventListener("scroll", () => {
-    clearTimeout(t);
-    t = setTimeout(albumPuntos, 80);
+    if (raf) return;
+    raf = requestAnimationFrame(() => ((raf = 0), albumPuntos()));
   }, { passive: true });
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const poner = (p) => {
+    ALBUM_PAUSA = p;
+    const pts = $("#album-puntos");
+    pts && pts.classList.toggle("alb-pausa", p);
+    clearTimeout(reloj);
+    if (!p && visible && !quieto) reloj = setTimeout(paso, ALBUM_MS);
+  };
+  const paso = () => {
+    const n = albumItems().length,
+      a = albumActual();
+    if (document.querySelector("dialog[open]")) return;
+    const fin = pista.scrollLeft + pista.clientWidth >= pista.scrollWidth - 6;
+    albumIr(fin || a + 1 >= n ? 0 : a + 1);
+    reloj = setTimeout(paso, ALBUM_MS);
+  };
+  if (quieto) return;
+  ["pointerdown", "touchstart", "focusin", "mouseenter"].forEach((e) => caja.addEventListener(e, () => poner(true), { passive: true }));
+  caja.addEventListener("mouseleave", () => poner(false));
+  caja.addEventListener("focusout", () => poner(false));
+  ["pointerup", "touchend", "touchcancel"].forEach((e) => caja.addEventListener(e, () => setTimeout(() => poner(false), 2500), { passive: true }));
+  if ("IntersectionObserver" in window)
+    new IntersectionObserver((es) => {
+      visible = es[0].isIntersecting;
+      poner(ALBUM_PAUSA && !visible ? false : ALBUM_PAUSA);
+      if (visible && !ALBUM_PAUSA) (clearTimeout(reloj), (reloj = setTimeout(paso, ALBUM_MS)));
+      if (!visible) clearTimeout(reloj);
+    }, { threshold: 0.5 }).observe(caja);
 })();
 async function cargarFotosComunidad() {
   const el = $("#gal-com");

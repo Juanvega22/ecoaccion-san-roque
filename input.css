@@ -37,3 +37,18 @@
 
 /* «Proyectos de la Red»: se oculta (sección y menú) hasta que el equipo publique algo */
 html.sin-aportes #aportes,html.sin-aportes li:has(>a[href="#aportes"]),html.sin-aportes a[href="#aportes"]{display:none}
+
+/* Carrusel «Vecinos usando ECOACCIÓN»: la foto central crece y se mueve suave; los puntos se llenan como cuenta regresiva */
+#album-pista li{transition:transform .6s cubic-bezier(.2,.7,.2,1),opacity .6s ease,filter .6s ease;transform:scale(.9);opacity:.6;filter:saturate(.8)}
+#album-pista li.alb-on{transform:scale(1);opacity:1;filter:none}
+#album-pista li.alb-on img{animation:albKen 7s ease-out both}
+#album-pista li .alb-leyenda{transform:translateY(8px);opacity:0;transition:transform .5s ease .15s,opacity .5s ease .15s}
+#album-pista li.alb-on .alb-leyenda{transform:none;opacity:1}
+@keyframes albKen{from{transform:scale(1)}to{transform:scale(1.09)}}
+.alb-punto{position:relative;height:8px;width:8px;border-radius:9999px;background:#DCE5DF;overflow:hidden;transition:width .4s ease}
+.alb-punto-on{width:28px}
+.alb-punto span{position:absolute;inset:0;border-radius:inherit;background:#1E7A4C;transform:scaleX(0);transform-origin:left}
+.alb-punto-on span{animation-name:albLleno;animation-timing-function:linear;animation-fill-mode:forwards}
+.alb-pausa .alb-punto-on span{animation-play-state:paused}
+@keyframes albLleno{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){#album-pista li{transform:none;opacity:1;filter:none;transition:none}#album-pista li.alb-on img{animation:none}#album-pista li .alb-leyenda{transform:none;opacity:1;transition:none}.alb-punto span{animation:none!important;transform:scaleX(1)}}
